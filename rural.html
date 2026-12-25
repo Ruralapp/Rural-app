@@ -1,0 +1,1011 @@
+<title>Rural</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Clickable Telugu prototype of Rural, a village services, local jobs and local news app. Sign in as a user or a service provider, pick a location, browse electricians, plumbers, maids, cooks, buses, JCB and building material shops within 20 km, call, book, review with photos, post local jobs. Green phone-app look with sample data.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;800&family=Space+Grotesk:wght@700&display=swap">
+<style>
+/* Layout: single phone-width column, centered on wide screens; location row under the header, four tabs in a fixed bottom bar */
+:root{
+  --bg:#F2F6F1; --card:#FFFFFF; --fg:#16241B; --muted:#5B6B60; --line:#D9E3D8;
+  --brand:#1F7A4D; --brand-ink:#FFFFFF; --sun:#F2B01E; --sun-ink:#3A2A00; --wa:#1BA85A;
+  --font-ui:'Inter','Noto Sans Telugu',system-ui,sans-serif; --shadow:0 1px 2px rgba(20,40,28,.06),0 6px 16px rgba(20,40,28,.05); --font-logo:'Space Grotesk','Noto Sans Telugu',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1A13; --card:#18271E; --fg:#E8F1E9; --muted:#9BB0A1; --line:#2A3C30;
+  --brand:#3DB574; --brand-ink:#06210F; --sun:#F2B01E; --sun-ink:#3A2A00; --wa:#2FCB78; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1A13; --card:#18271E; --fg:#E8F1E9; --muted:#9BB0A1; --line:#2A3C30;
+  --brand:#3DB574; --brand-ink:#06210F; --sun:#F2B01E; --sun-ink:#3A2A00; --wa:#2FCB78; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:16px;line-height:1.5;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+.app{max-width:440px;margin:0 auto;min-width:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:16px 0 12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--brand);display:grid;place-items:center;position:relative;flex:none}
+.logo b{font-family:var(--font-logo);font-size:28px;color:var(--brand-ink);line-height:1}
+.logo i{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--sun)}
+.brand{font-family:var(--font-logo);font-size:24px;font-weight:700;line-height:1.1}
+.tag{font-size:13px;color:var(--muted)}
+.sample{font-size:12px;color:var(--sun-ink);background:var(--sun);border-radius:6px;padding:2px 8px;margin-left:auto;white-space:nowrap}
+h2{font-size:20px;font-weight:800;margin:20px 0 10px;text-wrap:balance}
+h3{font-size:15px;font-weight:800;color:var(--brand);margin:18px 0 8px}
+.locchip{display:inline-flex;gap:6px;align-items:center;background:var(--card);border:1.5px solid var(--brand);color:var(--fg);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:600;max-width:100%;text-align:left}
+.locbar{display:flex;gap:8px;margin-top:8px}
+.locbar .inp{margin:0;flex:1;min-width:0}
+.locbar .btn{padding:0 18px}
+#locRow{margin-bottom:4px}
+.field{display:flex;gap:8px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:6px 6px 6px 14px;margin:8px 0}
+.field input{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font:inherit;padding:8px 0}
+.field input:focus{outline:none}
+.field:focus-within{border-color:var(--brand)}
+.mic{width:44px;height:44px;border-radius:10px;border:0;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;flex:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.svc{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:600;line-height:1.3}
+.svc:active{transform:scale(.98)}
+.svc svg{width:38px;height:38px;stroke:var(--brand);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.svc small{font-weight:400;color:var(--muted);font-size:12.5px}
+.back{background:none;border:0;color:var(--brand);font-weight:600;padding:12px 0;min-height:44px;text-align:left}
+.w{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:flex;gap:12px;align-items:center;width:100%;text-align:left}
+.av{width:52px;height:52px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:800;font-size:20px;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.w .info{min-width:0;flex:1}
+.w .nm{font-weight:800}
+.meta{font-size:14px;color:var(--muted)}
+.star{color:var(--sun);letter-spacing:1px}
+.rate{font-weight:800;white-space:nowrap}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px}
+.big{display:flex;gap:14px;align-items:center}
+.big .av{width:68px;height:68px;font-size:28px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{font-size:13px;border:1.5px solid var(--line);border-radius:999px;padding:2px 12px;color:var(--muted);background:transparent}
+button.chip{min-height:36px}
+button.chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.btn{border:0;border-radius:12px;padding:12px;font-weight:800;min-height:48px}
+.call{background:var(--brand);color:var(--brand-ink)}
+.wa{background:var(--wa);color:#fff}
+.book{grid-column:1/-1;background:var(--sun);color:var(--sun-ink)}
+.btn.out{background:transparent;border:1.5px solid var(--line);color:var(--fg)}
+.num{font-variant-numeric:tabular-nums;font-weight:600;user-select:all}
+.stars{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.stars button{background:none;border:0;font-size:36px;color:var(--line);padding:0 2px;min-width:44px;min-height:44px}
+.stars button.on{color:var(--sun)}
+.done{text-align:center;padding:24px 8px}
+.tick{width:72px;height:72px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;margin:0 auto 12px;font-size:36px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);border-radius:12px;padding:10px 16px;font-size:14px;max-width:min(92vw,420px);z-index:30}
+.pay{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:center}
+.news{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;text-align:left}
+.news .top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px}
+.news .cat{font-size:12px;font-weight:800;color:var(--brand)}
+.news .t{font-weight:800;margin-bottom:2px}
+.send{width:100%;margin-bottom:6px}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gal figure{margin:0;aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;background:color-mix(in srgb,var(--brand) 12%,var(--card));border:1.5px solid var(--line);display:grid;place-items:center;max-width:100%}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal svg{width:34px;height:34px;stroke:var(--brand);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:14px}
+.gal figcaption{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+.gal p{grid-column:1/-1;margin:0}
+.upl{display:flex;align-items:center;justify-content:center;background:var(--sun);color:var(--sun-ink);border-radius:12px;min-height:48px;font-weight:800;margin-top:12px;cursor:pointer}
+.role{width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px;display:flex;gap:14px;align-items:center}
+.role svg{width:40px;height:40px;stroke:var(--brand);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.role b{display:block;font-size:18px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.seg button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;font-weight:600}
+.seg button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.inp{width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font:inherit;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.inp:focus{outline:none;border-color:var(--brand)}
+.lbl{display:block;font-size:14px;font-weight:600;margin:6px 0 4px}
+.err{background:color-mix(in srgb,#C0392B 14%,var(--card));border:1.5px solid #C0392B;border-radius:12px;padding:10px 14px;font-size:14px;margin:6px 0 12px;text-align:left}
+.photo{width:104px;height:104px;border-radius:50%;background:color-mix(in srgb,var(--brand) 14%,var(--card));border:2px dashed var(--brand);display:grid;place-items:center;margin:8px auto 14px;overflow:hidden;cursor:pointer;color:var(--brand);font-size:13px;text-align:center;font-weight:600}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.avail{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;margin-bottom:4px}
+.avail input{width:24px;height:24px;accent-color:var(--brand)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);z-index:20;
+  padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+nav.tabs div{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+nav.tabs button{background:none;border:0;border-radius:12px;min-height:52px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;padding:2px}
+nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button.on{color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
+@media (prefers-reduced-motion:no-preference){.svc,.w{transition:transform .12s}}
+/* professional polish */
+header{padding:14px 0 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+header>div:nth-child(2){min-width:0;flex:1}
+.brand{font-size:22px;letter-spacing:-.01em}
+.tag{font-size:12px;line-height:1.3}
+.sample{margin-left:0;font-size:11px;font-weight:700;letter-spacing:.06em;background:transparent;color:var(--muted);border:1px solid var(--line)}
+.langbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:36px;font-weight:700;font-size:13px;color:var(--fg);flex:none}
+h2{letter-spacing:-.01em}
+.card,.w,.news,.role,.perm{border-width:1px;box-shadow:var(--shadow)}
+.svc{border-width:1px;box-shadow:var(--shadow);padding:16px 10px 14px}
+.svc svg{box-sizing:content-box;width:28px;height:28px;padding:12px;background:color-mix(in srgb,var(--brand) 11%,var(--card));border-radius:16px}
+.svc span{font-size:14.5px}
+.btn{font-weight:700}
+.btn:active{filter:brightness(.95)}
+.hero{background:var(--brand);color:var(--brand-ink);border-radius:20px;padding:18px 18px 20px;margin:4px 0 12px}
+.hero small{display:block;opacity:.85;font-size:13px}
+.hero b{display:block;font-size:22px;line-height:1.25;margin-top:2px}
+.sellbar{width:100%;text-align:left;display:flex;gap:12px;align-items:center;background:color-mix(in srgb,var(--sun) 22%,var(--card));border:1px solid color-mix(in srgb,var(--sun) 55%,var(--line));border-radius:16px;padding:12px 14px;margin:10px 0;min-height:56px}
+.sellbar svg{width:28px;height:28px;stroke:var(--fg);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sellbar b{display:block;font-size:15px}
+.splash{text-align:center;padding:28px 0 8px}
+.splash .logo{width:84px;height:84px;border-radius:24px;margin:0 auto 16px}
+.splash .logo b{font-size:54px}
+.splash .logo i{width:14px;height:14px;top:12px;right:14px}
+.lang{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:16px;padding:16px 18px;margin-bottom:12px;min-height:64px;font-size:20px;font-weight:700;text-align:left}
+.lang small{font-size:13px;color:var(--muted);font-weight:400;display:block}
+.lang:focus-visible{border-color:var(--brand)}
+.perm{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.perm .pi{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--brand) 12%,var(--card));display:grid;place-items:center;flex:none}
+.perm .pi svg{width:24px;height:24px;stroke:var(--brand);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.perm .pt{flex:1;min-width:0}
+.perm b{display:block;font-size:15px}
+.sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none;cursor:pointer;margin:0;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.sw:checked{background:var(--brand)}
+.sw:checked::after{transform:translateX(20px)}
+.sellhero{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--brand) 10%,var(--card));max-width:100%}
+.sellhero img{width:100%;height:100%;object-fit:cover;display:block}
+.safe{background:color-mix(in srgb,var(--sun) 18%,var(--card));border:1px solid color-mix(in srgb,var(--sun) 50%,var(--line));border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:14px}
+nav.tabs{box-shadow:0 -4px 16px rgba(20,40,28,.06)}
+nav.tabs button{font-size:12px}
+[hidden]{display:none!important}
+</style>
+
+<div class="app">
+  <header>
+    <div class="logo" aria-hidden="true"><b>R</b><i></i></div>
+    <div><div class="brand">Rural</div><div class="tag">మన ఊరి సేవలు, మన ఊరి వార్తలు</div></div>
+    <span class="sample">డెమో</span>
+    <button class="langbtn" id="langBtn" data-act="langtoggle" data-notr aria-label="Language">English</button>
+  </header>
+
+  <div id="locRow" hidden>
+    <button class="locchip" id="locChip" data-act="loc"><span aria-hidden="true">📍</span><span id="locTxt">లొకేషన్ ఎంచుకోండి</span><span aria-hidden="true">▾</span></button>
+    <div class="locbar" id="locBar" hidden>
+      <input class="inp" id="locIn" placeholder="గ్రామం / మండలం పేరు" aria-label="లొకేషన్" autocomplete="off">
+      <button class="btn call" data-act="locset">సరే</button>
+    </div>
+  </div>
+
+  <main id="lang" data-notr>
+    <div class="splash"><div class="logo" aria-hidden="true"><b>R</b><i></i></div>
+      <div class="brand" style="font-size:30px">Rural</div>
+      <p class="meta" style="margin:6px 0 0">మన ఊరి సేవలు · Your village services</p></div>
+    <h2 style="text-align:center;margin-top:24px">భాషను ఎంచుకోండి<br><span style="font-weight:600;font-size:16px;color:var(--muted)">Choose your language</span></h2>
+    <button class="lang" data-lang="te"><span>తెలుగు<small>Telugu</small></span><span aria-hidden="true">›</span></button>
+    <button class="lang" data-lang="en"><span>English<small>ఇంగ్లీష్</small></span><span aria-hidden="true">›</span></button>
+  </main>
+
+  <main id="perm" hidden>
+    <h2 style="margin-top:8px">యాప్ అనుమతులు</h2>
+    <p class="meta">Rural సరిగ్గా పని చేయడానికి ఈ అనుమతులు కావాలి. వీటిని ఎప్పుడైనా ఫోన్ సెట్టింగ్స్‌లో మార్చుకోవచ్చు.</p>
+    <label class="perm"><span class="pi"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="pt"><b>లొకేషన్</b><span class="meta">మీ దగ్గరి సేవలు, షాపులు, ఉద్యోగాలు చూపించడానికి</span></span><input class="sw" type="checkbox" data-perm="loc" checked aria-label="లొకేషన్"></label>
+    <label class="perm"><span class="pi"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="pt"><b>కెమెరా, ఫోటోలు</b><span class="meta">ప్రొఫైల్, పని, అమ్మకం, వార్త ఫోటోలు జోడించడానికి</span></span><input class="sw" type="checkbox" data-perm="cam" checked aria-label="కెమెరా, ఫోటోలు"></label>
+    <label class="perm"><span class="pi"><svg viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg></span><span class="pt"><b>నోటిఫికేషన్లు</b><span class="meta">బుకింగ్‌లు, ఉద్యోగాలు, ఊరి వార్తల అలర్ట్‌ల కోసం</span></span><input class="sw" type="checkbox" data-perm="notif" checked aria-label="నోటిఫికేషన్లు"></label>
+    <label class="perm"><span class="pi"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="pt"><b>మైక్రోఫోన్</b><span class="meta">వాయిస్ ద్వారా సేవలు వెతకడానికి</span></span><input class="sw" type="checkbox" data-perm="mic" checked aria-label="మైక్రోఫోన్"></label>
+    <button class="btn call" style="width:100%;margin-top:6px" data-act="permok">కొనసాగించండి</button>
+    <button class="back" data-act="permno" style="width:100%;text-align:center">ఇప్పుడు కాదు</button>
+    <p class="meta">డెమోలో ఇవి నిజంగా అడగబడవు. అసలు Android యాప్‌లో ఫోన్ పాప్‌అప్‌గా వస్తాయి.</p>
+  </main>
+
+  <main id="welcome">
+    <h2 style="margin-top:8px">మీరు ఎవరు?</h2>
+    <button class="role" data-role="user"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span><b>యూజర్</b><span class="meta">నాకు సేవలు కావాలి</span></span></button>
+    <button class="role" data-role="prov"><svg viewBox="0 0 24 24"><path d="M15 5a4 4 0 0 0-4 5L4 17a2 2 0 0 0 3 3l7-7a4 4 0 0 0 5-4l-3 2-2-2 2-3z"/></svg><span><b>సర్వీస్ ప్రొవైడర్</b><span class="meta">పని చేసేవారు, షాపుల వారు</span></span></button>
+    <p class="meta">ఒక్కో ఫోన్ నంబర్ లేదా ఈమెయిల్‌కు ఒకే రకం ఖాతా ఉంటుంది. వార్తలు, ఉద్యోగాలు ఇద్దరికీ కనిపిస్తాయి.</p>
+    <button class="back" data-act="reset">డెమో: ఖాతాలన్నీ తొలగించి మళ్ళీ మొదలుపెట్టండి</button>
+  </main>
+
+  <main id="login" hidden>
+    <button class="back" data-go="welcome">← వెనక్కి</button>
+    <h2 id="loginTitle" style="margin-top:0"></h2>
+    <div class="seg"><button data-mode="phone" id="mPhone" class="on">ఫోన్ నంబర్</button><button data-mode="email" id="mEmail">ఈమెయిల్</button></div>
+    <label class="lbl" for="idIn" id="idLbl"></label>
+    <input class="inp" id="idIn" autocomplete="off">
+    <div id="step2" hidden>
+      <label class="lbl" for="codeIn">6 అంకెల కోడ్</label>
+      <input class="inp" id="codeIn" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">
+      <p class="meta">డెమో కోడ్: <span class="num">123456</span></p>
+    </div>
+    <div class="err" id="loginErr" hidden></div>
+    <button class="btn call" style="width:100%" id="loginBtn" data-act="login">కోడ్ పంపండి</button>
+  </main>
+
+  <main id="setup" hidden>
+    <h2 id="setupTitle" style="margin-top:8px">మీ వివరాలు</h2>
+    <label class="photo" for="meIn" id="mePhoto">ఫోటో<br>జోడించండి</label>
+    <input type="file" id="meIn" accept="image/*" hidden>
+    <label class="lbl" for="nm">పేరు</label><input class="inp" id="nm" autocomplete="off">
+    <label class="lbl" for="vil">గ్రామం / మండలం</label><input class="inp" id="vil" autocomplete="off">
+    <div id="provFields" hidden>
+      <label class="lbl" for="svcSel">మీ సర్వీస్ / షాప్ రకం</label><select class="inp" id="svcSel"></select>
+      <label class="lbl" for="exp">అనుభవం (ఏళ్ళు). షాప్ అయితే ఎన్నేళ్ళుగా నడుస్తోంది</label><input class="inp" id="exp" inputmode="numeric" autocomplete="off">
+      <label class="lbl" for="rt" id="rtLbl">మీ రేటు (ఉదా: ₹500 / రోజు)</label><input class="inp" id="rt" autocomplete="off">
+      <div id="shopFields" hidden>
+        <label class="lbl" for="sn">షాప్ పేరు</label><input class="inp" id="sn" autocomplete="off">
+        <label class="lbl" for="sa">షాప్ చిరునామా</label><input class="inp" id="sa" autocomplete="off">
+        <label class="lbl" for="stm">టైమింగ్స్ (ఉదా: ఉ.9 – రా.8)</label><input class="inp" id="stm" autocomplete="off">
+        <label class="lbl" for="sit">ఏమేం దొరుకుతాయి</label><input class="inp" id="sit" autocomplete="off">
+      </div>
+    </div>
+    <div class="err" id="setupErr" hidden></div>
+    <button class="btn call" style="width:100%" data-act="setup">పూర్తి చేసి లోపలికి వెళ్ళండి</button>
+  </main>
+
+  <main id="home" hidden>
+    <div class="hero"><small id="heroHi">నమస్కారం</small><b>మీకు ఏ సేవ కావాలి?</b></div>
+    <button class="sellbar" data-act="sellhome"><svg viewBox="0 0 24 24"><path d="M3 12l9-9h8v8l-9 9zM15 7h.01"/></svg><span><b>పాత వస్తువు అమ్మాలా?</b><span class="meta">మొబైల్, వాహనం, అప్లయన్స్, యాక్సెసరీస్ ఉచితంగా పోస్ట్ చేయండి.</span></span></button>
+    <label class="field" for="q">
+      <input id="q" placeholder="ఏ సేవ కావాలి? ఇక్కడ వెతకండి" autocomplete="off">
+      <button class="mic" type="button" id="micBtn" aria-label="వాయిస్ ద్వారా వెతకండి">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+    </label>
+    <div id="svcGrid"></div>
+    <p class="meta" id="noRes" hidden>ఈ సేవ ఇంకా లేదు. త్వరలో జోడిస్తాం.</p>
+    <p class="meta" style="margin-top:20px">సేవలు మొదట 20 కి.మీ లోపల చూపిస్తాం. లేకపోతే దూరంగా ఉన్నవి కూడా చూడవచ్చు. ఇక్కడ కనిపించే పేర్లు, నంబర్లు, రేటింగ్‌లు కేవలం నమూనా.</p>
+  </main>
+
+  <main id="list" hidden>
+    <button class="back" data-go="home">← వెనక్కి</button>
+    <h2 id="listTitle" style="margin-top:0"></h2>
+    <p class="meta" id="listSub"></p>
+    <button class="btn book send" id="sellBtn" data-act="sell" hidden>+ అమ్మకానికి పోస్ట్ చేయండి</button>
+    <div class="row" id="radChips"></div>
+    <div id="workers"></div>
+  </main>
+
+  <main id="detail" hidden>
+    <button class="back" data-go="list">← వెనక్కి</button>
+    <div class="card" id="dCard"></div>
+  </main>
+
+  <main id="done" hidden>
+    <div class="card done">
+      <div class="tick" aria-hidden="true">✓</div>
+      <h2 style="margin:0" id="doneTitle">బుకింగ్ పూర్తయింది</h2>
+      <p class="meta" id="doneSub"></p>
+      <div class="pay" id="payRow"><span class="chip">క్యాష్</span><span class="chip">UPI (ఐచ్ఛికం)</span></div>
+      <h2 style="font-size:17px">రేటింగ్, రివ్యూ ఇవ్వండి</h2>
+      <div class="stars" id="stars" role="group" aria-label="రేటింగ్"></div>
+      <textarea class="inp" id="revTxt" rows="2" placeholder="పని ఎలా ఉందో రాయండి (ఐచ్ఛికం)"></textarea>
+      <div class="gal" id="revPrev"></div>
+      <label class="upl" for="revIn">+ పని ఫోటోలు జోడించండి</label>
+      <input type="file" id="revIn" accept="image/*" multiple hidden>
+      <p class="meta" id="rateMsg"></p>
+      <button class="btn book" style="width:100%;margin:10px 0" data-act="rev">రివ్యూ పంపండి</button>
+      <button class="btn out" style="width:100%" data-go="home">హోమ్‌కు వెళ్ళండి</button>
+    </div>
+  </main>
+
+  <main id="news" hidden>
+    <h2 style="margin-top:8px">మన ఊరి వార్తలు</h2>
+    <p class="meta" id="newsSub"></p>
+    <button class="btn book send" data-act="newspost">వార్త రాయండి, కాయిన్స్ సంపాదించండి</button>
+    <button class="sellbar" data-act="wallet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></svg><span><b id="coinLine"></b><span class="meta">వ్యూస్‌కు కాయిన్స్ సంపాదించండి, రీడీమ్ చేసుకోండి</span></span></button>
+    <div class="row" id="newsChips"></div>
+    <div id="newsList"></div>
+  </main>
+
+  <main id="jobs" hidden>
+    <h2 style="margin-top:8px">ఊరిలో ఉద్యోగాలు</h2>
+    <p class="meta" id="jobsSub"></p>
+    <button class="btn book send" data-act="jobform">+ ఉద్యోగం పోస్ట్ చేయండి</button>
+    <div class="card" id="jobForm" hidden style="margin:10px 0">
+      <label class="lbl" for="jt">ఏ పని / ఉద్యోగం</label><input class="inp" id="jt" autocomplete="off">
+      <label class="lbl" for="jp">జీతం / కూలీ (ఉదా: ₹8,000 / నెల)</label><input class="inp" id="jp" autocomplete="off">
+      <label class="lbl" for="jc">సంప్రదించాల్సిన ఫోన్ నంబర్</label><input class="inp" id="jc" inputmode="tel" autocomplete="off">
+      <label class="lbl" for="jd">వివరాలు (ఐచ్ఛికం)</label><input class="inp" id="jd" autocomplete="off">
+      <div class="err" id="jobErr" hidden></div>
+      <button class="btn call" style="width:100%" data-act="jobpost">పోస్ట్ చేయండి</button>
+    </div>
+    <div class="row" id="jobChips"></div>
+    <div id="jobList"></div>
+  </main>
+
+  <main id="sell" hidden>
+    <button class="back" data-go="home">← వెనక్కి</button>
+    <h2 style="margin-top:0">అమ్మకానికి పోస్ట్ చేయండి</h2>
+    <p class="meta">ఎవరైనా తమ పాత వస్తువులను ఉచితంగా పోస్ట్ చేయవచ్చు.</p>
+    <label class="lbl" for="sellCat">వస్తువు రకం</label><select class="inp" id="sellCat"></select>
+    <label class="lbl" for="sellT">వస్తువు పేరు, మోడల్</label><input class="inp" id="sellT" autocomplete="off">
+    <label class="lbl" for="sellP">ధర (₹)</label><input class="inp" id="sellP" inputmode="numeric" autocomplete="off">
+    <label class="lbl" for="sellV">గ్రామం / మండలం</label><input class="inp" id="sellV" autocomplete="off">
+    <label class="lbl" for="sellC">సంప్రదించాల్సిన ఫోన్ నంబర్</label><input class="inp" id="sellC" inputmode="tel" autocomplete="off">
+    <label class="lbl" for="sellD">వివరాలు (వయసు, పరిస్థితి, పేపర్లు)</label><input class="inp" id="sellD" autocomplete="off">
+    <div class="lbl">ఫోటోలు (కనీసం 1, గరిష్టంగా 5)</div>
+    <div class="gal" id="sellPrev"></div>
+    <label class="upl" for="sellIn">+ ఫోటోలు జోడించండి</label>
+    <input type="file" id="sellIn" accept="image/*" multiple hidden>
+    <div class="err" id="sellErr" hidden></div>
+    <button class="btn call" style="width:100%;margin-top:12px" data-act="sellpost">పోస్ట్ చేయండి</button>
+  </main>
+
+  <main id="newsPost" hidden>
+    <button class="back" data-go="news">← వెనక్కి</button>
+    <h2 style="margin-top:0">వార్త రాయండి</h2>
+    <p class="meta">ఎవరైనా తమ ఊరి వార్తలు రాయవచ్చు. ప్రతి వ్యూకు 1 కాయిన్, 100 కాయిన్స్ = ₹1.</p>
+    <label class="lbl" for="npCat">విభాగం</label><select class="inp" id="npCat"></select>
+    <label class="lbl" for="npT">శీర్షిక</label><input class="inp" id="npT" autocomplete="off">
+    <label class="lbl" for="npD">వార్త వివరాలు</label><textarea class="inp" id="npD" rows="5"></textarea>
+    <label class="lbl" for="npV">గ్రామం / మండలం</label><input class="inp" id="npV" autocomplete="off">
+    <div class="gal" id="npPrev"></div>
+    <label class="upl" for="npIn">+ ఫోటో జోడించండి (ఐచ్ఛికం)</label>
+    <input type="file" id="npIn" accept="image/*" hidden>
+    <p class="meta" style="margin-top:10px">తప్పుడు వార్తలు, గొడవ రేపే వార్తలు పెట్టకండి. అసలు యాప్‌లో ప్రతి వార్తను అడ్మిన్ చూసి ఆమోదించాకే కనిపిస్తుంది. డెమోలో వెంటనే కనిపిస్తుంది.</p>
+    <div class="err" id="npErr" hidden></div>
+    <button class="btn call" style="width:100%" data-act="nppost">వార్త పోస్ట్ చేయండి</button>
+  </main>
+
+  <main id="newsD" hidden>
+    <button class="back" data-go="news">← వెనక్కి</button>
+    <article class="card" id="ndCard"></article>
+  </main>
+
+  <main id="wallet" hidden>
+    <button class="back" data-act="walletback">← వెనక్కి</button>
+    <h2 style="margin-top:0">నా కాయిన్స్</h2>
+    <div class="hero"><small>మీ బ్యాలెన్స్</small><b id="wBal"></b><small id="wRs"></small></div>
+    <div class="card"><div class="meta" id="wInfo"></div></div>
+    <h3>రీడీమ్ చేయండి</h3>
+    <label class="lbl" for="wUpi">UPI ఐడి (ఉదా: name@upi)</label><input class="inp" id="wUpi" autocomplete="off">
+    <div class="err" id="wErr" hidden></div>
+    <button class="btn book" style="width:100%" data-act="redeem">రీడీమ్ చేయండి</button>
+    <h3>నా వార్తలు</h3><div id="wNews"></div>
+    <h3>రీడీమ్ చరిత్ర</h3><div id="wHist"></div>
+  </main>
+
+  <main id="pHome" hidden>
+    <h2 id="pHi" style="margin-top:8px"></h2>
+    <button class="sellbar" data-act="sellhome"><svg viewBox="0 0 24 24"><path d="M3 12l9-9h8v8l-9 9zM15 7h.01"/></svg><span><b>పాత వస్తువు అమ్మాలా?</b><span class="meta">మొబైల్, వాహనం, అప్లయన్స్, యాక్సెసరీస్ ఉచితంగా పోస్ట్ చేయండి.</span></span></button>
+    <label class="card avail"><span>ఈరోజు అందుబాటులో ఉన్నాను</span><input type="checkbox" id="avail" checked></label>
+    <h2 style="font-size:17px">కొత్త పని అభ్యర్థనలు (నమూనా)</h2>
+    <div id="reqs"></div>
+  </main>
+
+  <main id="pProfile" hidden>
+    <h2 style="margin-top:8px">నా ప్రొఫైల్</h2>
+    <div class="card">
+      <div class="big"><div class="av" id="pAv"></div><div style="min-width:0"><div id="pNm" style="font-size:20px;font-weight:800"></div><div class="meta" id="pSv"></div></div></div>
+      <div class="meta" id="pMeta" style="margin-top:10px"></div>
+    </div>
+    <h3 id="pGalT">నా పని ఫోటోలు</h3>
+    <div class="gal" id="myGal"></div>
+    <label class="upl" for="photoIn">+ ఫోటోలు జోడించండి</label>
+    <input type="file" id="photoIn" accept="image/*" multiple hidden>
+    <p class="meta">మీరు జోడించిన ఫోటోలను కస్టమర్లు మీ లిస్టింగ్‌లో చూస్తారు. డెమోలో అవి ఈ పేజీ మూసే వరకే ఉంటాయి. మీ లిస్టింగ్ మీ సర్వీస్ జాబితాలో కనిపిస్తుంది.</p>
+    <button class="sellbar" data-act="wallet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></svg><span><b class="coinLine2"></b><span class="meta">నా కాయిన్స్, రీడీమ్</span></span></button>
+    <button class="btn out" style="width:100%;margin-top:8px" data-act="logout">లాగ్ అవుట్</button>
+  </main>
+
+  <main id="uProfile" hidden>
+    <h2 style="margin-top:8px">నా ప్రొఫైల్</h2>
+    <div class="card">
+      <div class="big"><div class="av" id="uAv"></div><div style="min-width:0"><div id="uNm" style="font-size:20px;font-weight:800"></div><div class="meta" id="uMeta"></div></div></div>
+    </div>
+    <button class="sellbar" data-act="wallet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></svg><span><b class="coinLine2"></b><span class="meta">నా కాయిన్స్, రీడీమ్</span></span></button>
+    <h3>నా బుకింగ్‌లు</h3>
+    <div id="uBk"></div>
+    <button class="btn out" style="width:100%;margin-top:8px" data-act="logout">లాగ్ అవుట్</button>
+  </main>
+</div>
+
+<nav class="tabs" id="tabs" hidden aria-label="ప్రధాన మెనూ"><div id="tabsIn"></div></nav>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+var ic={
+ e:'<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>',
+ p:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ x:'<path d="M4 5v6M4 8h8a3 3 0 0 1 3 3v5M12 16h6M15 16v4M21 4v4"/>',
+ w:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
+ k:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',
+ c:'<path d="M3 15v-3l2-5h14l2 5v3zM3 15v3h3v-3M18 15v3h3v-3"/><circle cx="7.5" cy="13" r=".8"/><circle cx="16.5" cy="13" r=".8"/>',
+ d:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 10.5 9.7 11M20.5 10.5 14.3 11M12 14.5V21"/>',
+ a:'<path d="M2 17V9h10v8M12 12h5l3 3v2"/><circle cx="6" cy="18" r="2"/><circle cx="16" cy="18" r="2"/>',
+ g:'<path d="M2 17V6h12v11M14 9h4l4 4v4"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+ t:'<circle cx="7" cy="17" r="4"/><circle cx="18" cy="18" r="2.5"/><path d="M11 17h5M7 13V7h6l2 6h3v3"/>',
+ bus:'<rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/>',
+ j:'<path d="M3 17h12M4 17v-4h7v4M11 13V9l5-5 4 3M20 7l-3 7"/><circle cx="6" cy="19.5" r="1.5"/><circle cx="12" cy="19.5" r="1.5"/>',
+ s:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
+ f:'<path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 10h18M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/>',
+ h:'<path d="M3 20h18M5 20V10M10 20V10M14 20V10M19 20V10M3 10l9-6 9 6z"/>',
+ l:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+ n:'<path d="M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM8 10V6h8v4M12 13v4M10 15h4"/>',
+ r:'<path d="M14 4l6 6-3 3-6-6zM12 8 4 16v4h4l8-8"/>',
+ y:'<path d="M5 4h12v5H5zM17 6h3v6h-8v3M12 15v6"/>',
+ b:'<path d="M12 3v14M9 17l3 4 3-4M7 6h10M8 10h8"/>',
+ z:'<rect x="3" y="5" width="18" height="8" rx="2"/><path d="M7 17l-1 3M12 17v3M17 17l1 3M7 9h10"/>',
+ m:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/>',
+ q:'<path d="M15 5a4 4 0 0 0-4 5L4 17a2 2 0 0 0 3 3l7-7a4 4 0 0 0 5-4l-3 2-2-2 2-3z"/>',
+ u:'<path d="M3 20 12 5l9 15zM12 5v15M8 20l4-8 4 8"/>',
+ o:'<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="15" r="3"/><circle cx="12" cy="7.5" r="1"/>',
+ v:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',
+ i:'<path d="M12 21V8M12 8c-2-1-3-3-3-5 2 1 3 3 3 5zM12 8c2-1 3-3 3-5-2 1-3 3-3 5zM12 14c-2-1-3-3-3-5M12 14c2-1 3-3 3-5"/>',
+ sol:'<circle cx="12" cy="8" r="3"/><path d="M12 2v1M5 8H4M20 8h-1M4 21l2-7h12l2 7zM12 14v7"/>',
+ lab:'<circle cx="9" cy="6" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M19 9v12M17 9h4"/>',
+ maid:'<path d="M16 3l-5 9M6 12h10l2 9H4z"/>',
+ sd:'<path d="M2 20h20M4 20c2-8 6-12 8-12s6 4 8 12"/>',
+ cem:'<path d="M6 4h12l2 4v12H4V8zM4 8h16M9 13h6M9 16h4"/>',
+ br:'<path d="M3 6h18v4H3zM3 14h18v4H3zM9 6v4M15 6v4M6 14v4M12 14v4M18 14v4"/>',
+ st:'<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>',
+ hw:'<path d="M12 3l7 4v6l-7 4-7-4V7z"/><circle cx="12" cy="10" r="2"/><path d="M12 17v4"/>',
+ pt:'<path d="M5 8h14l-2 12H7zM5 8c0-3 3-5 7-5s7 2 7 5M12 11v5"/>',
+ wd:'<circle cx="7" cy="9" r="4"/><circle cx="17" cy="9" r="4"/><circle cx="12" cy="17" r="4"/>',
+ veg:'<path d="M12 7c-4 0-7 3-7 7s3 7 7 7 7-3 7-7-3-7-7-7zM12 7c0-2 1-4 3-4M12 7c0-2-1-3-3-3"/>',
+ meat:'<path d="M5 14c0-5 5-9 10-9 3 0 5 2 5 5 0 5-5 9-10 9-3 0-5-2-5-5zM15 9l3-3M9 15l-3 3"/>',
+ smob:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10 7h4M10 11h4M11 18h2"/>',
+ svh:'<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9H8M14 9l-2 8"/>',
+ acc:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>',
+ app:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 9h14M8 6h2M9 13v4"/>'
+};
+ic.hcook=ic.f;ic.ts=ic.l;
+var G=[
+ ['ఇంటి పనులు',['e','p','x','w','k','l','y','r','n']],
+ ['ఇంటి సహాయం',['lab','maid','hcook']],
+ ['రిపేర్లు',['z','m','q','sol']],
+ ['వాహనాలు, ట్రావెల్',['c','d','a','g','t','bus']],
+ ['పెద్ద పనులు',['j','b','s','i']],
+ ['ఫంక్షన్లు',['f','h','u','o','v','veg','meat']],
+ ['నిర్మాణ సామగ్రి షాపులు',['sd','cem','br','st','hw','ts','pt','wd']],
+ ['అమ్మకాలు, కొనుగోళ్ళు',['smob','svh','acc','app']]
+];
+var SHOPS=['sd','cem','br','st','hw','ts','pt','wd','veg','meat','smob','svh','acc','app'],FAR={b:1,bus:1,sol:1,hcook:1,svh:1};
+var S={
+ e:['ఎలక్ట్రీషియన్','వైరింగ్, మోటార్, ఫ్యాన్'],p:['ప్లంబర్','పైపులు, బోరు, ట్యాంక్'],x:['పైప్ ఫిట్టర్','బోరు పైపులు, స్ప్రింక్లర్'],
+ w:['వెల్డింగ్','గేట్లు, గ్రిల్స్, షెడ్లు'],k:['కన్స్ట్రక్షన్','మేస్త్రీ, ఇంటి నిర్మాణం'],
+ l:['టైల్స్ వర్క్','ఫ్లోరింగ్, బాత్రూమ్ టైల్స్'],y:['పెయింటర్','ఇల్లు, గోడలు, వైట్‌వాష్'],r:['కార్పెంటర్','తలుపులు, కిటికీలు, ఫర్నిచర్'],
+ n:['సెప్టిక్ ట్యాంక్ క్లీనింగ్','ట్యాంక్ శుభ్రం చేయడం'],
+ lab:['లేబర్, కూలీలు','ఇంటి పనులు, మోతలు, తవ్వకం'],maid:['పనిమనిషి','ఇల్లు ఊడ్చడం, గిన్నెలు, బట్టలు'],hcook:['ఇంటి వంటమనిషి','రోజూ ఇంట్లో వంట చేసేవారు'],
+ z:['ఏసీ, ఫ్రిజ్ రిపేర్','ఏసీ, ఫ్రిజ్, వాషింగ్ మెషిన్'],m:['మొబైల్, TV రిపేర్','ఫోన్, టీవీ, ఇన్వర్టర్'],
+ q:['వెహికల్ మెకానిక్','బైక్, కార్, ట్రాక్టర్, పంక్చర్'],sol:['సోలార్, CCTV','సోలార్ పంపు, కెమెరాలు'],
+ c:['కార్ రెంటల్','కార్, టెంపో ట్రావెలర్'],d:['డ్రైవర్','కార్, ట్రాక్టర్, లారీ డ్రైవర్'],a:['ఆటో ట్రాలీ','చిన్న సరుకుల రవాణా'],
+ g:['గూడ్స్ వెహికల్','పికప్, మినీ ట్రక్, లారీ'],t:['ట్రాక్టర్','దుక్కి, రవాణా'],bus:['బస్, మినీ బస్','పెళ్ళి, యాత్రలు, టూర్లు'],
+ j:['జేసీబీ','తవ్వకాలు, చదును'],b:['బోరు డ్రిల్లింగ్','కొత్త బోరు, బోరు రిపేర్'],s:['షిఫ్టింగ్, లోడింగ్','ఇల్లు మార్పు, హమాలీలు'],i:['వ్యవసాయ కూలీలు','నాట్లు, కోతలు, కలుపు'],
+ f:['కుకింగ్ (క్యాటరింగ్)','పెళ్ళిళ్ళు, శుభకార్యాలు'],h:['ఫంక్షన్ హాల్','కళ్యాణ మండపాలు'],u:['టెంట్, డెకరేషన్','టెంట్లు, కుర్చీలు, పందిరి'],
+ o:['సౌండ్ సిస్టమ్, DJ','మైకులు, DJ, లైటింగ్'],v:['ఫోటో, వీడియో','పెళ్ళి, శుభకార్యాల ఫోటోలు'],
+ sd:['మట్టి, ఇసుక సరఫరా','ఇసుక, ఎర్రమట్టి, కంకర'],cem:['సిమెంట్ షాపులు','అన్ని బ్రాండ్ల సిమెంట్'],br:['ఇటుకల బట్టీలు','ఎర్ర, ఫ్లైయాష్ ఇటుకలు'],
+ st:['స్టీల్, ఇనుము షాపులు','TMT కడ్డీలు, మెష్'],hw:['హార్డ్‌వేర్, పైపుల షాపులు','పైపులు, ఫిట్టింగ్స్, టూల్స్'],
+ ts:['టైల్స్, సానిటరీ షాపులు','టైల్స్, బాత్రూమ్ సామాన్లు'],pt:['పెయింట్ షాపులు','పెయింట్లు, పుట్టీ'],wd:['కలప, ప్లైవుడ్ షాపులు','టేకు, ప్లైవుడ్, తలుపులు'],
+ veg:['కూరగాయల సప్లై','ఫంక్షన్లకు హోల్‌సేల్ కూరగాయలు'],meat:['మటన్, చికెన్, చేపల సప్లై','ఫంక్షన్లకు మాంసం సప్లై'],
+ smob:['సెకండ్ హ్యాండ్ మొబైల్స్','వాడిన ఫోన్లు, కొనుగోలు, అమ్మకం'],svh:['సెకండ్ హ్యాండ్ వెహికల్స్','బైక్, కార్, ఆటో, ట్రాక్టర్'],
+ acc:['వెహికల్ యాక్సెసరీస్','హెల్మెట్, సీట్ కవర్లు, బ్యాటరీ, టైర్లు'],app:['అప్లయన్సెస్ అమ్మకం','ఫ్రిజ్, TV, వాషింగ్ మెషిన్, ఫ్యాన్, కూలర్']
+};
+/* worker: [name, years, rating, price, details, km (optional), owner id (own listing)] */
+var W={
+ e:[['రమేష్ కుమార్',8,4.8,'₹300 / విజిట్'],['శ్రీను యాదవ్',5,4.5,'₹250 / విజిట్'],['అనిల్ గౌడ్',12,4.9,'₹400 / విజిట్']],
+ p:[['వెంకటేష్',9,4.7,'₹300 / విజిట్'],['మహేందర్',6,4.4,'₹250 / విజిట్'],['సత్యం రెడ్డి',15,4.9,'₹450 / విజిట్']],
+ x:[['యాదగిరి',10,4.7,'₹500 / రోజు'],['కొమురయ్య',7,4.4,'₹450 / రోజు'],['సైదులు',12,4.8,'₹600 / రోజు']],
+ w:[['సురేష్ వెల్డింగ్',13,4.7,'₹500 / గంట'],['ప్రసాద్ వర్క్స్',9,4.5,'కోట్ ప్రకారం'],['రవి ఫ్యాబ్రికేషన్',6,4.3,'₹450 / గంట']],
+ k:[['నరసింహ మేస్త్రీ',20,4.8,'₹900 / రోజు'],['కృష్ణ కన్స్ట్రక్షన్స్',11,4.6,'కోట్ ప్రకారం'],['బాబు మేస్త్రీ',8,4.4,'₹800 / రోజు']],
+ l:[['కృష్ణమూర్తి',11,4.7,'చ.అడుగుకు ₹25'],['ఇస్మాయిల్',8,4.5,'చ.అడుగుకు ₹22'],['పెంటయ్య',15,4.8,'చ.అడుగుకు ₹30']],
+ y:[['బాబు పెయింటర్',8,4.4,'₹700 / రోజు'],['కోటి పెయింటింగ్స్',12,4.7,'చ.అడుగుకు ₹12'],['యోగి',6,4.5,'₹650 / రోజు']],
+ r:[['వెంకటాచారి',18,4.8,'₹800 / రోజు'],['బ్రహ్మయ్య ఆచారి',14,4.6,'₹750 / రోజు'],['నరేష్ వుడ్‌వర్క్స్',7,4.4,'₹700 / రోజు']],
+ n:[['శంకర్ క్లీనింగ్ సర్వీస్',6,4.4,'₹2,500 నుండి'],['మున్నా సెప్టిక్ సర్వీస్',9,4.6,'₹3,000 నుండి'],['రాజు వ్యాక్యూమ్ వెహికల్',5,4.3,'₹2,800 నుండి']],
+ lab:[['పోచయ్య లేబర్ టీమ్',10,4.5,'₹500 / రోజు'],['అంజయ్య',6,4.3,'₹450 / రోజు'],['కొండమ్మ గ్రూప్',8,4.6,'₹400 / రోజు']],
+ maid:[['సరోజ',7,4.7,'₹3,000 / నెల'],['పద్మ',5,4.5,'₹2,500 / నెల'],['లక్ష్మి',9,4.8,'₹3,500 / నెల']],
+ hcook:[['రాజమ్మ',12,4.8,'₹5,000 / నెల'],['సులోచన',8,4.6,'₹4,500 / నెల'],['కమల',15,4.9,'₹6,000 / నెల']],
+ z:[['సలీం కూలింగ్ సర్వీస్',10,4.7,'₹400 / విజిట్'],['గోపి రిపేర్స్',6,4.4,'₹350 / విజిట్'],['ఇర్ఫాన్',9,4.6,'₹400 / విజిట్']],
+ m:[['అజయ్ మొబైల్ కేర్',5,4.5,'చెక్ చేశాక ధర'],['శివ ఎలక్ట్రానిక్స్',11,4.6,'₹200 నుండి'],['రఫీ TV రిపేర్',13,4.7,'₹250 నుండి']],
+ q:[['మల్లయ్య గ్యారేజ్',16,4.7,'చెక్ చేశాక ధర'],['జాన్ మెకానిక్',9,4.5,'₹300 నుండి'],['సుధాకర్ పంక్చర్ షాప్',7,4.4,'₹100 నుండి']],
+ sol:[['సన్‌రే సోలార్',6,4.6,'కోట్ ప్రకారం'],['విజయ్ CCTV',8,4.5,'₹1,200 / కెమెరా'],['గ్రీన్ ఎనర్జీ రమేష్',4,4.3,'కోట్ ప్రకారం']],
+ c:[['లక్ష్మి ట్రావెల్స్',10,4.6,'₹12 / కి.మీ'],['రాజు టాక్సీ',7,4.3,'₹10 / కి.మీ'],['గణేష్ కార్స్',4,4.5,'₹11 / కి.మీ']],
+ d:[['అంజి',8,4.6,'₹800 / రోజు'],['కరీం',11,4.7,'₹900 / రోజు'],['రాములు',5,4.3,'₹700 / రోజు']],
+ a:[['రామయ్య ఆటో ట్రాలీ',6,4.5,'₹500 / ట్రిప్'],['నాగరాజు',9,4.6,'₹600 / ట్రిప్'],['వీరన్న',4,4.3,'₹450 / ట్రిప్']],
+ g:[['వెంకన్న లారీ ట్రాన్స్‌పోర్ట్',15,4.6,'కి.మీ ప్రకారం'],['రాజన్న పికప్',6,4.5,'₹14 / కి.మీ'],['మహేష్ మినీ ట్రక్',4,4.4,'₹12 / కి.మీ']],
+ t:[['శంకర్ ట్రాక్టర్',14,4.8,'₹900 / గంట'],['మల్లేష్',8,4.5,'₹800 / గంట'],['భాస్కర్ ట్రాలీ',5,4.4,'₹600 / ట్రిప్']],
+ bus:[['శ్రీ సాయి ట్రావెల్స్',15,4.6,'కి.మీ ప్రకారం','45 సీట్ల బస్, 25 సీట్ల మినీ బస్'],['వెంకటేశ్వర బస్ సర్వీస్',20,4.7,'₹40 / కి.మీ నుండి','పెళ్ళి బస్సులు, యాత్రలు'],['రాజరాజేశ్వరి ట్రావెల్స్',10,4.4,'₹35 / కి.మీ నుండి','టెంపో ట్రావెలర్, మినీ బస్']],
+ j:[['శివ JCB',9,4.7,'₹1,100 / గంట'],['లక్ష్మణ్ JCB',6,4.5,'₹1,000 / గంట'],['మారుతి ఎర్త్ మూవర్స్',14,4.8,'₹1,200 / గంట']],
+ b:[['లక్ష్మీ బోర్‌వెల్స్',20,4.8,'అడుగుకు ₹90'],['రామ్ బోర్ రిగ్',12,4.6,'అడుగుకు ₹85'],['శ్రీనివాస్ బోర్ సర్వీస్',9,4.5,'అడుగుకు ₹80']],
+ s:[['సాయి లోడింగ్ టీమ్',7,4.7,'₹1,500 నుండి'],['నర్సయ్య హమాలీ గ్రూప్',12,4.5,'గంట ప్రకారం'],['రమణ ఇంటి షిఫ్టింగ్',9,4.6,'₹3,000 నుండి']],
+ i:[['పార్వతమ్మ కూలీ గ్రూప్',15,4.6,'₹400 / వ్యక్తి'],['ఎల్లయ్య టీమ్',10,4.5,'₹450 / వ్యక్తి'],['మల్లమ్మ గ్రూప్',12,4.7,'₹400 / వ్యక్తి']],
+ f:[['లక్ష్మమ్మ వంట టీమ్',15,4.8,'ప్లేట్ ప్రకారం'],['భీమయ్య క్యాటరింగ్',10,4.6,'ప్లేట్ ₹150 నుండి'],['సత్తెయ్య వంటల వాళ్ళు',20,4.9,'కోట్ ప్రకారం']],
+ h:[['శ్రీ వెంకటేశ్వర ఫంక్షన్ హాల్',8,4.5,'₹25,000 / రోజు'],['గౌరి కళ్యాణ మండపం',12,4.7,'₹35,000 / రోజు'],['కమ్యూనిటీ హాల్',20,4.3,'₹10,000 / రోజు']],
+ u:[['శ్రీ సాయి టెంట్ హౌస్',12,4.6,'₹5,000 నుండి'],['గణేష్ డెకరేషన్స్',8,4.7,'₹8,000 నుండి'],['రాజేష్ టెంట్ సర్వీస్',15,4.4,'₹4,000 నుండి']],
+ o:[['రాక్ DJ సౌండ్స్',7,4.6,'₹6,000 నుండి'],['శ్రీ వినాయక సౌండ్స్',11,4.5,'₹4,000 నుండి'],['మెలోడీ మైక్ సెట్',9,4.4,'₹3,500 నుండి']],
+ v:[['శ్రీ స్టూడియో',10,4.8,'₹10,000 నుండి'],['క్లిక్ ఫోటోగ్రఫీ',6,4.6,'₹7,000 నుండి'],['ప్రేమ్ వీడియోస్',8,4.5,'₹8,000 నుండి']],
+ sd:[['శివ ఇసుక డిపో',12,4.5,'ట్రాక్టర్ డెలివరీ','ఉ.7 – సా.6 · ఇసుక, ఎర్రమట్టి, కంకర'],['లక్ష్మణ్ మట్టి సప్లై',8,4.4,'లోడ్ ప్రకారం','ఉ.6 – సా.7 · ఎర్రమట్టి, ఫిల్లింగ్ మట్టి'],['రవి శాండ్ అండ్ మెటల్',15,4.7,'లోడ్ ప్రకారం','ఉ.7 – సా.6 · ఇసుక, 20mm, 40mm కంకర']],
+ cem:[['శ్రీ వెంకటరమణ సిమెంట్',18,4.7,'డెలివరీ ఉంది','ఉ.8 – రా.8 · అన్ని బ్రాండ్ల సిమెంట్'],['గణేష్ ట్రేడర్స్',10,4.5,'డెలివరీ ఉంది','ఉ.8 – రా.7 · సిమెంట్, ఫ్లైయాష్'],['సాయి బిల్డింగ్ మెటీరియల్స్',7,4.4,'షాప్ దగ్గర మాత్రమే','ఉ.9 – రా.8 · సిమెంట్, ఇసుక, ఇటుకలు']],
+ br:[['నారాయణ బ్రిక్స్',20,4.6,'ట్రాక్టర్ డెలివరీ','ఉ.7 – సా.6 · ఎర్ర ఇటుకలు'],['శ్రీ బాలాజీ ఫ్లైయాష్ బ్రిక్స్',9,4.5,'ట్రాక్టర్ డెలివరీ','ఉ.8 – సా.6 · ఫ్లైయాష్ ఇటుకలు, సిమెంట్ బ్లాకులు'],['రంగయ్య బట్టీ',25,4.4,'ట్రాక్టర్ డెలివరీ','ఉ.7 – సా.5 · ఎర్ర ఇటుకలు, పెంకులు']],
+ st:[['శ్రీ లక్ష్మీ స్టీల్స్',14,4.7,'డెలివరీ ఉంది','ఉ.9 – రా.8 · TMT కడ్డీలు, ఆంగిల్స్, షీట్లు'],['రామ్ ఐరన్ మార్ట్',9,4.5,'డెలివరీ ఉంది','ఉ.9 – రా.7 · కడ్డీలు, బైండింగ్ వైర్, మెష్'],['వెంకట్ స్టీల్ సెంటర్',6,4.4,'షాప్ దగ్గర','ఉ.9 – రా.8 · ఇనుప గేట్లు, పైపులు']],
+ hw:[['సాయి హార్డ్‌వేర్',16,4.6,'అన్నీ ఒకే చోట','ఉ.9 – రా.8 · పైపులు, ట్యాప్‌లు, టూల్స్, తాళాలు'],['శ్రీనివాస ఎలక్ట్రికల్ అండ్ హార్డ్‌వేర్',11,4.5,'అన్నీ ఒకే చోట','ఉ.9 – రా.8 · వైర్లు, స్విచ్‌లు, పైపులు'],['మహాలక్ష్మి హార్డ్‌వేర్',8,4.3,'అన్నీ ఒకే చోట','ఉ.9 – రా.7 · పైపులు, ఫిట్టింగ్స్']],
+ ts:[['శ్రీ రామా టైల్స్',13,4.7,'డెలివరీ ఉంది','ఉ.10 – రా.8 · టైల్స్, గ్రానైట్, సానిటరీ'],['గౌరి సానిటరీ మార్ట్',9,4.5,'డెలివరీ ఉంది','ఉ.10 – రా.8 · బాత్రూమ్ ఫిట్టింగ్స్, ట్యాంకులు'],['వెంకటాద్రి టైల్స్ గ్యాలరీ',17,4.8,'డెలివరీ ఉంది','ఉ.10 – రా.8 · ఫ్లోర్, వాల్ టైల్స్']],
+ pt:[['సిద్ధార్థ పెయింట్స్',10,4.6,'కలర్ మిక్సింగ్ ఉంది','ఉ.9 – రా.8 · అన్ని బ్రాండ్ల పెయింట్లు'],['రాజు కలర్ వరల్డ్',7,4.4,'కలర్ మిక్సింగ్ ఉంది','ఉ.9 – రా.8 · పెయింట్, పుట్టీ, బ్రష్లు'],['శ్రీ కృష్ణ పెయింట్స్',12,4.5,'డెలివరీ ఉంది','ఉ.9 – రా.7 · పెయింట్లు, వాటర్‌ప్రూఫింగ్']],
+ wd:[['శ్రీ వినాయక టింబర్ డిపో',22,4.7,'డెలివరీ ఉంది','ఉ.9 – రా.7 · టేకు, ప్లైవుడ్, తలుపు చట్రాలు'],['మల్లికార్జున ప్లైవుడ్',11,4.5,'డెలివరీ ఉంది','ఉ.9 – రా.8 · ప్లైవుడ్, లామినేట్స్'],['బాలాజీ సా మిల్',30,4.6,'కొలతల ప్రకారం కోత','ఉ.8 – సా.6 · కలప కోత, చట్రాలు']],
+ veg:[['శ్రీ సాయి వెజిటబుల్ సప్లై',14,4.7,'కిలో ధర ప్రకారం','ఉ.4 – మ.12 · ఫంక్షన్లకు హోల్‌సేల్ కూరగాయలు, ఆకుకూరలు, డెలివరీ ఉంది'],['వెంకట్ వెజిటబుల్ మార్కెట్',9,4.5,'హోల్‌సేల్ ధర','ఉ.5 – మ.1 · అన్ని కూరగాయలు, ముందు ఆర్డర్ చేయాలి'],['లక్ష్మి ఫ్రెష్ వెజ్',6,4.4,'డెలివరీ ఉంది','ఉ.6 – మ.2 · కూరగాయలు, ఉల్లి, బంగాళదుంప']],
+ meat:[['రామన్న మటన్ షాప్',18,4.7,'కిలో ధర ప్రకారం','ఉ.6 – మ.2 · మటన్, పెద్ద ఆర్డర్లకు ముందే చెప్పండి'],['శ్రీ లక్ష్మి చికెన్ సెంటర్',10,4.5,'డెలివరీ ఉంది','ఉ.6 – రా.8 · చికెన్, ఫంక్షన్ ఆర్డర్లు'],['గంగమ్మ చేపల మార్కెట్',12,4.6,'కిలో ధర ప్రకారం','ఉ.5 – మ.12 · తాజా చేపలు, రొయ్యలు, డెలివరీ ఉంది']],
+ smob:[['శ్రీ సాయి మొబైల్స్',9,4.5,'₹3,000 నుండి','ఉ.10 – రా.9 · సెకండ్ హ్యాండ్ ఫోన్లు, వారంటీ ఉంది, పాత ఫోన్ కొనుగోలు కూడా'],['అజయ్ మొబైల్ జోన్',6,4.3,'₹2,500 నుండి','ఉ.10 – రా.8 · వాడిన ఫోన్లు, ఎక్స్‌చేంజ్ ఆఫర్'],['రఫీ సెల్ పాయింట్',11,4.6,'₹3,500 నుండి','ఉ.10 – రా.9 · సెకండ్ హ్యాండ్ ఫోన్లు, యాక్సెసరీస్']],
+ svh:[['మల్లయ్య యూజ్డ్ బైక్స్',12,4.5,'₹20,000 నుండి','ఉ.9 – రా.8 · సెకండ్ హ్యాండ్ బైక్‌లు, పేపర్లు చెక్ చేసి ఇస్తాం'],['శ్రీ వెంకటేశ్వర యూజ్డ్ కార్స్',15,4.6,'₹1,50,000 నుండి','ఉ.10 – రా.8 · వాడిన కార్లు, ఫైనాన్స్ సౌకర్యం'],['రాజు ట్రాక్టర్ సేల్స్',20,4.7,'చర్చించి ధర','ఉ.9 – సా.6 · సెకండ్ హ్యాండ్ ట్రాక్టర్లు, ఆటోలు']],
+ acc:[['సాయి ఆటో యాక్సెసరీస్',14,4.6,'అన్నీ ఒకే చోట','ఉ.9 – రా.8 · హెల్మెట్లు, సీట్ కవర్లు, హారన్లు, లైట్లు'],['శ్రీ గణేష్ టైర్స్ అండ్ బ్యాటరీస్',10,4.5,'ఫిట్టింగ్ ఉచితం','ఉ.9 – రా.8 · టైర్లు, బ్యాటరీలు, ఆయిల్'],['లక్ష్మీ ఆటో పార్ట్స్',18,4.7,'బైక్, కార్ పార్ట్స్','ఉ.9 – రా.7 · స్పేర్ పార్ట్స్, యాక్సెసరీస్']],
+ app:[['శ్రీ వెంకటరమణ ఎలక్ట్రానిక్స్',16,4.7,'EMI సౌకర్యం','ఉ.10 – రా.8 · ఫ్రిజ్, TV, వాషింగ్ మెషిన్, సర్వీస్ ఉంది'],['గౌరి హోమ్ అప్లయన్సెస్',9,4.5,'డెలివరీ ఉచితం','ఉ.10 – రా.8 · ఫ్యాన్లు, కూలర్లు, మిక్సీలు'],['సాయి ఎలక్ట్రికల్స్',12,4.4,'పాత వస్తువుల ఎక్స్‌చేంజ్','ఉ.10 – రా.8 · ఫ్రిజ్, TV, ఏసీ, కొత్త, వాడినవి']]
+};
+/* news: [category, title, text, when, km] */
+var N=[
+ ['నోటీసులు','రేపు ఉదయం 9 నుండి 1 వరకు కరెంట్ కట్','మరమ్మత్తు పనుల కోసం విద్యుత్ సరఫరా ఆగుతుంది. ముందే నీళ్ళు పట్టుకోండి.','ఈరోజు',2],
+ ['మార్కెట్ ధరలు','ఈ వారం మార్కెట్ ధరలు','వరి, పత్తి, మిర్చి ధరలు మండల మార్కెట్‌లో ప్రతి సోమవారం అప్‌డేట్ అవుతాయి.','నిన్న',14],
+ ['ఉద్యోగాలు','ఫంక్షన్ హాల్‌కు వంటవాళ్ళు కావాలి','పెళ్ళిళ్ళ సీజన్ కోసం 5 మంది అవసరం. రోజు కూలీ + భోజనం.','నిన్న',9],
+ ['కార్యక్రమాలు','ఆదివారం ఉచిత వైద్య శిబిరం','ఉదయం 10 నుండి మధ్యాహ్నం 2 వరకు గ్రామ పంచాయతీ భవనంలో.','2 రోజుల క్రితం',5],
+ ['నోటీసులు','తాగునీటి సరఫరా సమయం మార్పు','ఇకపై ఉదయం 6 నుండి 8 వరకు మాత్రమే నీళ్ళు వస్తాయి.','3 రోజుల క్రితం',1],
+ ['నోటీసులు','పక్క మండలంలో రోడ్డు మరమ్మత్తు','ఈ వారం ఆ రోడ్డులో ట్రాఫిక్ మళ్ళిస్తారు. వేరే దారిలో వెళ్ళండి.','నిన్న',38],
+ ['కార్యక్రమాలు','జిల్లా కేంద్రంలో ఉద్యోగ మేళా','వచ్చే శనివారం. ఈ వార్త మీ ప్రాంతానికి 50 కి.మీ బయట ఉంది, అందుకే లిస్ట్‌లో కనిపించదు.','4 రోజుల క్రితం',80]
+];
+/* jobs: [title, employer, pay, km, when, phone, details] */
+var J=[
+ ['షాపులో సేల్స్ బాయ్ కావాలి','శ్రీ లక్ష్మి కిరాణా','₹8,000 / నెల',2,'ఈరోజు','','ఉదయం 8 నుండి రాత్రి 8 వరకు'],
+ ['ట్రాక్టర్ డ్రైవర్ కావాలి','రైతు రాములు','₹600 / రోజు',6,'నిన్న','','దుక్కి సీజన్ పని'],
+ ['ఇంటి పనికి మనిషి కావాలి','ఒక కుటుంబం','₹5,000 / నెల',3,'ఈరోజు','',''],
+ ['హార్డ్‌వేర్ షాప్ హెల్పర్','సాయి హార్డ్‌వేర్','₹9,000 / నెల',15,'2 రోజుల క్రితం','','సరుకు లోడింగ్, కౌంటర్ సహాయం'],
+ ['ఫంక్షన్ హాల్ వంటవాళ్ళు','గౌరి కళ్యాణ మండపం','₹700 / రోజు',12,'నిన్న','',''],
+ ['సెక్యూరిటీ గార్డ్','పట్టణంలో కంపెనీ','₹12,000 / నెల',35,'3 రోజుల క్రితం','','ఉండటానికి గది ఉంది']
+];
+var LOC='',role=null,mode='phone',me=null,pend='',sent=false,pickPhoto='',bookings=[],PH={},REG={},P={},RV={};
+var cur=null,wk=null,cat='అన్నీ',RAD=20,JR=20,revN=0,revPh=[],revSent=false;
+try{REG=JSON.parse(localStorage.getItem('rural_reg')||'{}')}catch(x){}
+function saveReg(){try{localStorage.setItem('rural_reg',JSON.stringify(REG))}catch(x){}}
+function $(i){return document.getElementById(i)}
+var SCR=['lang','perm','welcome','login','setup','home','list','detail','done','news','newsPost','newsD','wallet','sell','jobs','uProfile','pHome','pProfile'],AUTH=['lang','perm','welcome','login','setup'];
+function show(id){SCR.forEach(function(x){$(x).hidden=(x!==id)});
+ var auth=AUTH.indexOf(id)>-1;$('tabs').hidden=auth;$('locRow').hidden=auth;
+ var tab=(id==='news'||id==='newsPost'||id==='newsD')?'news':id==='jobs'?'jobs':(id==='uProfile'||id==='pProfile'||id==='wallet')?'prof':'home';
+ document.querySelectorAll('nav.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
+ window.scrollTo(0,0)}
+function toast(t){var el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},2400)}
+function stars(r){var f=Math.round(r);return '★★★★★'.slice(0,f)+'☆☆☆☆☆'.slice(0,5-f)}
+function rt(r,full){return r?(full?'<span class="star">'+stars(r)+'</span> '+r:'<span class="star">★</span> '+r):'కొత్త'}
+function place(){return LOC?LOC+' చుట్టూ':'మీ చుట్టూ'}
+function isShop(id){return SHOPS.indexOf(id)>-1}
+function kmTxt(d){return d<=2?'ఊరిలోనే':d+' కి.మీ'}
+function dist(id,i,w){if(w[5]!==undefined)return w[5];return ((Object.keys(S).indexOf(id)*13+i*17)%38)+3+(FAR[id]?25:0)}
+function avIn(m){return m.photo?'<img src="'+m.photo+'" alt="">':m.name.charAt(0)}
+function chips(arr,cur,key){return arr.map(function(a){return '<button class="chip'+(a[0]===cur?' on':'')+'" data-'+key+'="'+a[0]+'">'+a[1]+'</button>'}).join('')}
+var RADS=[[20,'20 కి.మీ'],[50,'50 కి.మీ'],[1000,'అన్నీ (దూరంగా ఉన్నవి కూడా)']];
+function setLoc(v,silent){LOC=(v||'').trim();$('locTxt').textContent=LOC||'లొకేషన్ ఎంచుకోండి';$('locBar').hidden=true;
+ if(!$('list').hidden)renderList();if(!$('news').hidden)news();if(!$('jobs').hidden)jobs();
+ if(!silent&&LOC)toast('లొకేషన్: '+LOC)}
+function grid(){var q=$('q').value.trim().toLowerCase(),any=false;
+ $('svcGrid').innerHTML=G.map(function(g){
+  var items=g[1].filter(function(id){return !q||(S[id][0]+' '+S[id][1]).toLowerCase().indexOf(q)>-1});
+  if(!items.length)return '';any=true;
+  return '<h3>'+g[0]+'</h3><div class="grid">'+items.map(function(id){
+   return '<button class="svc" data-svc="'+id+'"><svg viewBox="0 0 24 24">'+ic[id]+'</svg><span>'+S[id][0]+'</span><small>'+S[id][1]+'</small></button>'}).join('')+'</div>'}).join('');
+ $('noRes').hidden=any}
+function list(id){cur=id;RAD=20;renderList();show('list')}
+function renderList(){var id=cur,auto=false,shop=isShop(id);
+ var items=W[id].map(function(w,i){return {w:w,i:i,d:dist(id,i,w)}}).sort(function(a,b){return a.d-b.d});
+ var f=items.filter(function(x){return x.d<=RAD});
+ if(!f.length&&RAD===20){RAD=1000;f=items;auto=true}
+ $('listTitle').textContent=S[id][0];
+ $('listSub').textContent=place()+' · '+(RAD>=1000?'అన్ని చోట్ల నుంచి':RAD+' కి.మీ లోపల')+(auto?'. మీ దగ్గర లేవు, అందుకే దూరంగా ఉన్నవి చూపిస్తున్నాం.':'');
+ $('radChips').innerHTML=chips(RADS,RAD,'rad');
+ $('workers').innerHTML=f.length?f.map(function(x){var w=x.w;
+  var av=(w[7]&&w[7].ph[0])?'<img src="'+w[7].ph[0]+'" alt="">':(w[6]&&me&&w[6]===me.id)?avIn(me):w[0].charAt(0);
+  return '<button class="w" data-w="'+x.i+'"><div class="av">'+av+'</div><div class="info"><div class="nm">'+w[0]+'</div><div class="meta">'+kmTxt(x.d)+' · '+(w[7]?'ఇప్పుడే పోస్ట్ చేశారు':w[1]+(shop?' ఏళ్లుగా':' ఏళ్ల అనుభవం'))+(w[3]?' · '+w[3]:'')+'</div></div><div class="rate">'+rt(w[2])+'</div></button>'}).join(''):'<p class="meta">ఈ దూరంలో ఎవరూ లేరు. పెద్ద దూరం ఎంచుకోండి.</p>'}
+function detail(i){wk=W[cur][i];if(wk[7])return detailSell();var shop=isShop(cur),d=dist(cur,i,wk),own=wk[6]&&me&&wk[6]===me.id;
+ var fake='98480 '+('00000'+(Object.keys(S).indexOf(cur)*10+i+1)).slice(-5);
+ var ph=(wk[6]&&/^\d{10}$/.test(wk[6]))?wk[6].slice(0,5)+' '+wk[6].slice(5):fake;
+ var rv=RV[cur+'|'+wk[0]]||[];
+ $('dCard').innerHTML='<div class="big"><div class="av">'+(own?avIn(me):wk[0].charAt(0))+'</div><div style="min-width:0"><div class="nm" style="font-size:20px;font-weight:800">'+wk[0]+'</div><div class="meta">'+S[cur][0]+'</div><div>'+rt(wk[2],true)+'</div></div></div>'
+ +'<div class="row"><span class="chip">'+kmTxt(d)+'</span><span class="chip">'+wk[1]+(shop?' ఏళ్లుగా':' ఏళ్ల అనుభవం')+'</span>'+(wk[3]?'<span class="chip">'+wk[3]+'</span>':'')+(shop?'':'<span class="chip">ఈరోజు అందుబాటులో</span>')+'</div>'
+ +(wk[4]?'<div class="meta" style="margin-bottom:6px">'+wk[4]+'</div>':'')
+ +'<div class="meta">ఫోన్: <span class="num">'+ph+'</span></div>'
+ +'<div class="btns"><button class="btn call" data-act="call">కాల్ చేయండి</button><button class="btn wa" data-act="wa">WhatsApp</button><button class="btn book" data-act="book">'+(shop?'రివ్యూ రాయండి':'ఇప్పుడే బుక్ చేయండి')+'</button></div>'
+ +'<h3>'+(shop?'షాప్ ఫోటోలు':'గత పనుల ఫోటోలు')+'</h3><div class="gal" id="gal"></div>'
+ +'<h3>కస్టమర్ రివ్యూలు</h3>'
+ +(rv.length?rv.map(function(r){return '<div class="news"><div class="top"><span class="cat">'+r.by+'</span><span class="star">'+stars(r.n)+'</span></div>'+(r.t?'<div class="meta">'+r.t+'</div>':'')+(r.ph.length?'<div class="gal" style="margin-top:8px">'+r.ph.map(function(u){return '<figure><img src="'+u+'" alt="పని ఫోటో"></figure>'}).join('')+'</div>':'')+'</div>'}).join(''):'<p class="meta">ఇంకా రివ్యూలు లేవు.</p>');
+ var own_ph=own?(P[me.id]||[]):[];
+ $('gal').innerHTML=own_ph.length?own_ph.map(function(u){return '<figure><img src="'+u+'" alt="ఫోటో"></figure>'}).join(''):[1,2,3].map(function(n){return '<figure><svg viewBox="0 0 24 24">'+ic[cur]+'</svg><figcaption>నమూనా '+n+'</figcaption></figure>'}).join('');
+ show('detail')}
+function finish(){var shop=isShop(cur);
+ if(!shop)bookings.push(wk[0]+' · '+S[cur][0]);
+ $('doneTitle').textContent=shop?'మీ అనుభవం చెప్పండి':'బుకింగ్ పూర్తయింది';
+ $('doneSub').textContent=shop?wk[0]+' గురించి రివ్యూ ఇవ్వండి':wk[0]+' ('+S[cur][0]+') మీకు కాల్ చేస్తారు.';
+ $('payRow').hidden=shop;
+ revN=0;revPh=[];revSent=false;$('revTxt').value='';$('revPrev').innerHTML='';$('rateMsg').textContent='';
+ $('stars').innerHTML=[1,2,3,4,5].map(function(n){return '<button data-star="'+n+'" aria-label="'+n+' స్టార్లు">★</button>'}).join('');
+ show('done')}
+function sendReview(){if(revSent){toast('రివ్యూ ఇప్పటికే పంపారు');return}
+ if(!revN){toast('ముందు స్టార్లు ఎంచుకోండి');return}
+ var k=cur+'|'+wk[0];(RV[k]=RV[k]||[]).unshift({by:me.name,n:revN,t:$('revTxt').value.trim(),ph:revPh.slice()});
+ revSent=true;$('rateMsg').textContent='ధన్యవాదాలు! మీ రివ్యూ వర్కర్ ప్రొఫైల్‌లో కనిపిస్తుంది.'}
+function news(){var cats=[['అన్నీ','అన్నీ']];N.forEach(function(n){if(!cats.some(function(c){return c[0]===n[0]}))cats.push([n[0],n[0]])});
+ $('newsSub').textContent=place()+' 50 కి.మీ లోపల వార్తలు (నమూనా)';
+ $('newsChips').innerHTML=chips(cats,cat,'cat');
+ var f=N.filter(function(n){return n[4]<=50&&(cat==='అన్నీ'||n[0]===cat)}).sort(function(a,b){return a[4]-b[4]});
+ $('newsList').innerHTML=f.map(function(n){
+  return '<article class="news"><div class="top"><span class="cat">'+n[0]+'</span><span class="meta">'+n[3]+' · '+kmTxt(n[4])+'</span></div><div class="t">'+n[1]+'</div><div class="meta">'+n[2]+'</div></article>'}).join('')}
+function jobs(){var by=function(a,b){return a[3]-b[3]},auto=false;
+ var f=J.filter(function(j){return j[3]<=JR}).sort(by);
+ if(!f.length&&JR===20){JR=1000;f=J.slice().sort(by);auto=true}
+ $('jobsSub').textContent=place()+' · '+(JR>=1000?'అన్ని చోట్ల నుంచి':JR+' కి.మీ లోపల')+(auto?'. దగ్గరలో లేవు, దూరంగా ఉన్నవి చూపిస్తున్నాం.':'')+' (నమూనా)';
+ $('jobChips').innerHTML=chips(RADS,JR,'jr');
+ $('jobList').innerHTML=f.map(function(j){
+  return '<article class="news"><div class="top"><span class="cat">'+kmTxt(j[3])+' · '+j[4]+'</span><span class="rate">'+j[2]+'</span></div><div class="t">'+j[0]+'</div><div class="meta">'+j[1]+(j[6]?' · '+j[6]:'')+(j[5]?' · ఫోన్: '+j[5]:'')+'</div><button class="btn call" style="margin-top:10px;width:100%" data-act="jobcall">సంప్రదించండి</button></article>'}).join('')}
+function postJob(){var t=$('jt').value.trim(),c=$('jc').value.replace(/\D/g,'').slice(-10),e=$('jobErr');
+ if(!t||c.length!==10){e.textContent='పని వివరం, 10 అంకెల ఫోన్ నంబర్ రాయండి';e.hidden=false;return}
+ e.hidden=true;J.unshift([t,me.name,$('jp').value.trim()||'మాట్లాడి నిర్ణయం',0,'ఇప్పుడే',c,$('jd').value.trim()]);
+ ['jt','jp','jc','jd'].forEach(function(i){$(i).value=''});$('jobForm').hidden=true;JR=20;jobs();toast('ఉద్యోగం పోస్ట్ చేశారు')}
+/* accounts */
+function rn(r){return r==='user'?'యూజర్':'సర్వీస్ ప్రొవైడర్'}
+function err(id,t){var el=$(id);el.textContent=t||'';el.hidden=!t}
+function normId(){var v=$('idIn').value.trim();return mode==='phone'?v.replace(/\D/g,'').slice(-10):v.toLowerCase()}
+function validId(v){return mode==='phone'?v.length===10:/^\S+@\S+\.\S+$/.test(v)}
+function loginUI(){sent=false;pend='';err('loginErr','');
+ $('loginTitle').textContent=rn(role)+' లాగిన్';
+ $('mPhone').classList.toggle('on',mode==='phone');$('mEmail').classList.toggle('on',mode==='email');
+ var i=$('idIn');i.value='';i.type=mode==='phone'?'tel':'email';i.placeholder=mode==='phone'?'10 అంకెల ఫోన్ నంబర్':'మీ ఈమెయిల్ ఐడి';
+ $('idLbl').textContent=mode==='phone'?'ఫోన్ నంబర్':'ఈమెయిల్ ఐడి';
+ $('step2').hidden=true;$('codeIn').value='';$('loginBtn').textContent=mode==='phone'?'OTP పంపండి':'కోడ్ పంపండి'}
+function doLogin(){
+ if(!sent){var id=normId();
+  if(!validId(id)){err('loginErr',mode==='phone'?'సరైన 10 అంకెల ఫోన్ నంబర్ ఇవ్వండి':'సరైన ఈమెయిల్ ఐడి ఇవ్వండి');return}
+  var r=REG[id],w=mode==='phone'?'నంబర్':'ఈమెయిల్';
+  if(r&&r.role!==role){err('loginErr','ఈ '+w+' ఇప్పటికే '+rn(r.role)+' ఖాతాకు ఉంది. ఒక్కో '+w+'కు ఒకే రకం ఖాతా. వేరే '+w+' ఉపయోగించండి.');return}
+  err('loginErr','');sent=true;pend=id;$('step2').hidden=false;$('loginBtn').textContent='వెరిఫై చేయండి';return}
+ if($('codeIn').value.trim()!=='123456'){err('loginErr','కోడ్ తప్పు. డెమో కోడ్ 123456 ఇవ్వండి.');return}
+ var r2=REG[pend];
+ if(r2){me=r2;enter()}else setupUI()}
+function shopToggle(){var s=isShop($('svcSel').value);$('shopFields').hidden=!s;$('rtLbl').textContent=s?'ప్రత్యేక ఆఫర్ / డెలివరీ వివరం (ఐచ్ఛికం)':'మీ రేటు (ఉదా: ₹500 / రోజు)'}
+function setupUI(){pickPhoto='';err('setupErr','');
+ $('setupTitle').textContent=rn(role)+' వివరాలు';
+ $('mePhoto').innerHTML='ఫోటో<br>జోడించండి';
+ ['nm','vil','exp','rt','sn','sa','stm','sit'].forEach(function(i){$(i).value=''});
+ $('provFields').hidden=role!=='prov';
+ $('svcSel').innerHTML=G.map(function(g){return '<optgroup label="'+g[0]+'">'+g[1].map(function(id){return '<option value="'+id+'">'+S[id][0]+'</option>'}).join('')+'</optgroup>'}).join('');
+ shopToggle();show('setup')}
+function doSetup(){var nm=$('nm').value.trim(),vil=$('vil').value.trim();
+ if(!pickPhoto){err('setupErr','మీ ఫోటో జోడించండి');return}
+ if(!nm||!vil){err('setupErr','పేరు, గ్రామం/మండలం రాయండి');return}
+ var m={id:pend,role:role,name:nm,vil:vil};
+ if(role==='prov'){m.svc=$('svcSel').value;m.exp=$('exp').value.trim();m.rt=$('rt').value.trim();
+  if(!m.exp){err('setupErr','అనుభవం (ఏళ్ళు) రాయండి');return}
+  if(isShop(m.svc)){m.sn=$('sn').value.trim();m.sa=$('sa').value.trim();m.stm=$('stm').value.trim();m.sit=$('sit').value.trim();
+   if(!m.sn||!m.sa||!m.stm||!m.sit){err('setupErr','షాప్ పేరు, చిరునామా, టైమింగ్స్, ఏమేం దొరుకుతాయో రాయండి');return}}
+  else if(!m.rt){err('setupErr','మీ రేటు రాయండి');return}}
+ PH[pend]=pickPhoto;REG[pend]=m;saveReg();me=m;enter()}
+function buildTabs(){var t=[['home','సేవలు','<path d="M3 11l9-7 9 7v9H3zM9 20v-6h6v6"/>'],
+ ['jobs','ఉద్యోగాలు','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>'],
+ ['news','వార్తలు','<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7"/>'],
+ ['prof','ప్రొఫైల్','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>']];
+ if(role==='prov')t[0]=['home','పనులు','<path d="M9 4h6v3H9zM6 5H5v16h14V5h-1M9 12h6M9 16h4"/>'];
+ $('tabsIn').innerHTML=t.map(function(x){return '<button data-tab="'+x[0]+'"><svg viewBox="0 0 24 24">'+x[2]+'</svg>'+x[1]+'</button>'}).join('')}
+function addSelf(){if(me.role!=='prov')return;var a=W[me.svc];
+ if(a.some(function(x){return x[6]===me.id}))return;
+ a.unshift([me.sn||me.name,me.exp,0,me.rt||'',[me.stm,me.sit,me.sa].filter(Boolean).join(' · '),1,me.id])}
+function enter(){role=me.role;me.photo=PH[me.id]||'';buildTabs();addSelf();
+ $('heroHi').textContent='నమస్కారం, '+me.name;
+ if(!LOC&&PERM.loc)setLoc('మీ ప్రస్తుత లొకేషన్ (GPS)',true);else if(!LOC&&me.vil)setLoc(me.vil,true);
+ if(role==='prov'){pHome();show('pHome')}else{grid();show('home')}
+ toast('స్వాగతం, '+me.name)}
+function pHome(){$('pHi').textContent='నమస్కారం, '+me.name;
+ var reqs=[['రాజు','రేపు ఉదయం 10 గంటలకు'],['లక్ష్మి','ఈరోజు సాయంత్రం 5 గంటలకు'],['నర్సింహ','ఎల్లుండి']];
+ $('reqs').innerHTML=isShop(me.svc)?'<p class="meta">మీ షాప్ లిస్టింగ్ కస్టమర్లకు కనిపిస్తోంది. వారు కాల్ లేదా WhatsApp చేస్తారు. సేవలో మీ షాప్ పేరు వెతికి చూడండి.</p>':reqs.map(function(r,i){return '<div class="news" id="rq'+i+'"><div class="t">కస్టమర్ '+r[0]+'</div><div class="meta">'+S[me.svc][0]+' పని · '+r[1]+'</div><div class="btns" style="margin-top:10px"><button class="btn call" data-act="acc" data-i="'+i+'">ఒప్పుకోండి</button><button class="btn out" data-act="rej" data-i="'+i+'">తిరస్కరించండి</button></div></div>'}).join('')}
+function myGal(){var up=(P[me.id]||[]).map(function(u){return '<figure><img src="'+u+'" alt="ఫోటో"></figure>'}).join('');
+ $('myGal').innerHTML=up||'<p class="meta">ఇంకా ఫోటోలు లేవు. జోడించండి.</p>'}
+function pProf(){var shop=isShop(me.svc);$('pAv').innerHTML=avIn(me);$('pNm').textContent=shop?me.sn:me.name;$('pSv').textContent=S[me.svc][0]+' · '+me.vil;
+ $('pGalT').textContent=shop?'షాప్ ఫోటోలు':'నా పని ఫోటోలు';
+ $('pMeta').textContent=me.exp+(shop?' ఏళ్లుగా · ':' ఏళ్ల అనుభవం · ')+(shop?[me.stm,me.sa].join(' · '):me.rt)+' · లాగిన్: '+me.id;myGal();show('pProfile')}
+function uProf(){$('uAv').innerHTML=avIn(me);$('uNm').textContent=me.name;$('uMeta').textContent=me.vil+' · లాగిన్: '+me.id;
+ $('uBk').innerHTML=bookings.length?bookings.map(function(b){return '<div class="news"><div class="t">'+b+'</div><div class="meta">బుకింగ్ పంపబడింది</div></div>'}).join(''):'<p class="meta">ఇంకా బుకింగ్‌లు లేవు.</p>';show('uProfile')}
+document.addEventListener('click',function(e){
+ var t=e.target.closest('button');if(!t)return;var d=t.dataset;
+ if(d.svc)list(d.svc);
+ else if(d.w!==undefined)detail(+d.w);
+ else if(d.go)show(d.go);
+ else if(d.rad){RAD=+d.rad;renderList()}
+ else if(d.jr){JR=+d.jr;jobs()}
+ else if(d.cat){cat=d.cat;news()}
+ else if(d.tab){var k=d.tab;
+  if(k==='news'){news();show('news')}
+  else if(k==='jobs'){JR=20;jobs();show('jobs')}
+  else if(k==='prof'){if(role==='prov')pProf();else uProf()}
+  else if(role==='prov'){pHome();show('pHome')}else show('home')}
+ else if(d.role){role=d.role;mode='phone';loginUI();show('login')}
+ else if(d.mode){mode=d.mode;loginUI()}
+ else if(d.star){revN=+d.star;document.querySelectorAll('#stars button').forEach(function(b){b.classList.toggle('on',+b.dataset.star<=revN)})}
+ else if(d.lang)chooseLang(d.lang);
+ else if(d.n!==undefined)openNews(+d.n);
+ else if(d.act==='langtoggle')setLang(LANG==='te'?'en':'te');
+ else if(d.act==='permok')show('welcome');
+ else if(d.act==='permno'){PERM={loc:false,cam:false,notif:false,mic:false};show('welcome')}
+ else if(d.act==='sell')sellUI(cur);
+ else if(d.act==='sellhome')sellUI('smob');
+ else if(d.act==='sellpost')postSell();
+ else if(d.act==='newspost')newsUI();
+ else if(d.act==='nppost')postNews();
+ else if(d.act==='addviews'){N[nIdx][5]+=25;openNews(nIdx)}
+ else if(d.act==='wallet'){wal();show('wallet')}
+ else if(d.act==='walletback'){if(role==='prov')pProf();else uProf()}
+ else if(d.act==='redeem')redeem();
+ else if(d.act==='login')doLogin();
+ else if(d.act==='setup')doSetup();
+ else if(d.act==='loc'){var b=$('locBar');b.hidden=!b.hidden;if(!b.hidden){$('locIn').value=LOC;$('locIn').focus()}}
+ else if(d.act==='locset')setLoc($('locIn').value);
+ else if(d.act==='logout'){me=null;role=null;setLoc('',true);show('welcome')}
+ else if(d.act==='reset'){REG={};saveReg();toast('డెమో ఖాతాలన్నీ తొలగించబడ్డాయి')}
+ else if(d.act==='acc'||d.act==='rej'){var c=$('rq'+d.i).querySelector('.btns');
+  c.outerHTML='<p class="meta"><b>'+(d.act==='acc'?'ఒప్పుకున్నారు':'తిరస్కరించారు')+'</b></p>'}
+ else if(d.act==='call')toast('డెమో: ఇక్కడ ఫోన్ డయలర్ తెరుచుకుంటుంది');
+ else if(d.act==='wa')toast('డెమో: ఇక్కడ WhatsApp చాట్ తెరుచుకుంటుంది');
+ else if(d.act==='jobcall')toast('డెమో: ఇక్కడ ఫోన్ డయలర్ తెరుచుకుంటుంది');
+ else if(d.act==='submitNews')toast('డెమో: ఇక్కడ ఫోటోతో వార్త పంపే ఫారం వస్తుంది');
+ else if(d.act==='jobform'){$('jobForm').hidden=!$('jobForm').hidden}
+ else if(d.act==='jobpost')postJob();
+ else if(d.act==='book')finish();
+ else if(d.act==='rev')sendReview();
+ else if(t.id==='micBtn')toast(PERM.mic?'డెమో: ఇక్కడ మాట్లాడి సేవను వెతకవచ్చు':'మైక్రోఫోన్ అనుమతి ఇవ్వలేదు. ఫోన్ సెట్టింగ్స్‌లో ఇవ్వండి.');
+});
+document.addEventListener('change',function(e){var el=e.target;
+ if(el.dataset.perm){PERM[el.dataset.perm]=el.checked;return}
+ if(el.id==='sellIn'){Array.prototype.slice.call(el.files,0,5-sellPh.length).forEach(function(g){var rd=new FileReader();rd.onload=function(){if(sellPh.length<5){sellPh.push(rd.result);prev('sellPrev',sellPh)}};rd.readAsDataURL(g)});el.value='';return}
+ if(el.id==='npIn'){var g2=el.files[0];if(!g2)return;var rd2=new FileReader();rd2.onload=function(){npPh=rd2.result;prev('npPrev',[npPh])};rd2.readAsDataURL(g2);el.value='';return}
+ if(el.id==='svcSel'){shopToggle();return}
+ if(el.id==='meIn'){var f=el.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){pickPhoto=r.result;$('mePhoto').innerHTML='<img src="'+r.result+'" alt="మీ ఫోటో">'};r.readAsDataURL(f);el.value='';return}
+ if(el.id==='photoIn'){Array.prototype.slice.call(el.files,0,6).forEach(function(f){
+  var r=new FileReader();r.onload=function(){(P[me.id]=P[me.id]||[]).push(r.result);myGal();toast('ఫోటో జోడించబడింది')};r.readAsDataURL(f)});el.value='';return}
+ if(el.id==='revIn'){Array.prototype.slice.call(el.files,0,4).forEach(function(f){
+  var r=new FileReader();r.onload=function(){revPh.push(r.result);
+   $('revPrev').innerHTML=revPh.map(function(u){return '<figure><img src="'+u+'" alt="పని ఫోటో"></figure>'}).join('')};r.readAsDataURL(f)});el.value=''}});
+$('locIn').addEventListener('keydown',function(e){if(e.key==='Enter')setLoc($('locIn').value)});
+$('q').addEventListener('input',grid);
+/* ===== v2: permissions, selling, open news with coins, wallet ===== */
+var PERM={loc:true,cam:true,notif:true,mic:true},LANG='te',SELLC=['smob','svh','acc','app'],sellPh=[],npPh='',WAL={},viewed={},NID=100,nIdx=0;
+var NC=['నోటీసులు','మార్కెట్ ధరలు','ఉద్యోగాలు','కార్యక్రమాలు','ఇతరాలు'];
+[120,340,85,210,95,60,0].forEach(function(v,i){var n=N[i];n[5]=v;n[6]='';n[7]='';n[8]=i;n[9]=''});
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function prev(id,a){$(id).innerHTML=a.map(function(u){return '<figure><img src="'+u+'" alt=""></figure>'}).join('')}
+function chooseLang(l){setLang(l);show('perm')}
+var _show=show;
+show=function(id){_show(id);
+ if(id==='list')$('sellBtn').hidden=SELLC.indexOf(cur)<0;
+ if(me&&(id==='news'||id==='uProfile'||id==='pProfile')){var c=coinTxt();$('coinLine').textContent=c;[].forEach.call(document.querySelectorAll('.coinLine2'),function(e){e.textContent=c})}};
+/* selling */
+function sellUI(c){sellPh=[];err('sellErr','');
+ $('sellCat').innerHTML=SELLC.map(function(id){return '<option value="'+id+'">'+S[id][0]+'</option>'}).join('');
+ $('sellCat').value=SELLC.indexOf(c)>-1?c:'smob';
+ ['sellT','sellP','sellD'].forEach(function(i){$(i).value=''});
+ $('sellV').value=me.vil||'';$('sellC').value=/^\d{10}$/.test(me.id)?me.id:'';$('sellPrev').innerHTML='';show('sell')}
+function postSell(){var t=$('sellT').value.trim(),p=$('sellP').value.replace(/\D/g,''),c=$('sellC').value.replace(/\D/g,'').slice(-10);
+ if(!t||!p||c.length!==10){err('sellErr','వస్తువు పేరు, ధర, 10 అంకెల ఫోన్ నంబర్ రాయండి');return}
+ if(!sellPh.length){err('sellErr','కనీసం ఒక ఫోటో జోడించండి');return}
+ err('sellErr','');var k=$('sellCat').value;
+ W[k].unshift([t,0,0,'₹'+(+p).toLocaleString('en-IN'),$('sellD').value.trim(),1,me.id,{ph:sellPh.slice(),seller:me.name,vil:$('sellV').value.trim()||me.vil||''},c]);
+ toast('అమ్మకం పోస్ట్ చేశారు');list(k)}
+function detailSell(){var w=wk,s=w[7],ph=w[8]||'',f=ph.length===10?ph.slice(0,5)+' '+ph.slice(5):ph;
+ $('dCard').innerHTML='<div class="sellhero">'+(s.ph[0]?'<img src="'+s.ph[0]+'" alt="">':'')+'</div>'
+ +'<div class="nm" style="font-size:20px;font-weight:800;margin-top:12px">'+esc(w[0])+'</div>'
+ +'<div class="rate" style="font-size:22px;margin:2px 0 6px">'+esc(w[3])+'</div>'
+ +'<div class="row"><span class="chip">'+S[cur][0]+'</span><span class="chip">వాడినది</span>'+(s.vil?'<span class="chip">'+esc(s.vil)+'</span>':'')+'</div>'
+ +(w[4]?'<h3>వివరాలు</h3><div class="meta">'+esc(w[4])+'</div>':'')
+ +'<div class="meta" style="margin-top:10px">అమ్మకందారు: '+esc(s.seller)+'</div><div class="meta">ఫోన్: <span class="num">'+esc(f)+'</span></div>'
+ +'<div class="btns"><button class="btn call" data-act="call">కాల్ చేయండి</button><button class="btn wa" data-act="wa">WhatsApp</button></div>'
+ +(s.ph.length>1?'<h3>ఫోటోలు</h3><div class="gal">'+s.ph.map(function(u){return '<figure><img src="'+u+'" alt=""></figure>'}).join('')+'</div>':'')
+ +'<div class="safe">కొనే ముందు వస్తువును స్వయంగా చూసి, పేపర్లు చెక్ చేయండి. అడ్వాన్స్ డబ్బులు పంపకండి.</div>';
+ show('detail')}
+/* open news and coins */
+function news(){var cats=[['అన్నీ','అన్నీ']].concat(NC.map(function(c){return [c,c]}));
+ $('newsSub').textContent=place()+' 50 కి.మీ లోపల వార్తలు (నమూనా)';
+ $('newsChips').innerHTML=chips(cats,cat,'cat');
+ var f=N.filter(function(n){return n[4]<=50&&(cat==='అన్నీ'||n[0]===cat)}).sort(function(a,b){return a[4]-b[4]});
+ $('newsList').innerHTML=f.map(function(n){var i=N.indexOf(n);
+  return '<button class="news" style="width:100%;display:block" data-n="'+i+'"><div class="top"><span class="cat">'+n[0]+'</span><span class="meta">'+n[3]+' · '+kmTxt(n[4])+'</span></div><div class="t">'+esc(n[1])+'</div><div class="meta">'+esc(n[2].length>90?n[2].slice(0,90)+'…':n[2])+'</div><div class="meta" style="margin-top:6px">'+n[5]+' వ్యూస్'+(n[6]?' · '+esc(n[6]):'')+'</div></button>'}).join('')}
+function openNews(i){var n=N[i],own=me&&n[9]&&n[9]===me.id,k=me.id+'|'+n[8];nIdx=i;
+ if(!own&&!viewed[k]){viewed[k]=1;n[5]++}
+ $('ndCard').innerHTML='<div class="top"><span class="cat">'+n[0]+'</span><span class="meta">'+n[3]+' · '+kmTxt(n[4])+'</span></div><h2 style="margin:6px 0">'+esc(n[1])+'</h2>'
+ +(n[7]?'<div class="sellhero" style="margin:10px 0"><img src="'+n[7]+'" alt=""></div>':'')
+ +'<div>'+esc(n[2]).replace(/\n/g,'<br>')+'</div>'
+ +'<div class="meta" style="margin-top:12px">'+(n[6]?'రాసినవారు: '+esc(n[6])+' · ':'')+n[5]+' వ్యూస్</div>'
+ +(own?'<button class="btn out" data-act="addviews" style="width:100%;margin-top:12px">డెమో: మరో 25 వ్యూస్ పెంచండి</button>':'')
+ +(!own&&n[9]?'<p class="meta">ఈ వ్యూతో రచయితకు 1 కాయిన్ వచ్చింది.</p>':'');
+ show('newsD')}
+function newsUI(){npPh='';err('npErr','');
+ $('npCat').innerHTML=NC.map(function(c){return '<option value="'+c+'">'+c+'</option>'}).join('');
+ ['npT','npD'].forEach(function(i){$(i).value=''});$('npV').value=me.vil||'';$('npPrev').innerHTML='';show('newsPost')}
+function postNews(){var t=$('npT').value.trim(),d=$('npD').value.trim(),v=$('npV').value.trim();
+ if(!t||!d){err('npErr','శీర్షిక, వార్త వివరాలు రాయండి');return}
+ err('npErr','');N.unshift([$('npCat').value,t,d,'ఇప్పుడే',0,0,me.name+(v?' · '+v:''),npPh,NID++,me.id]);
+ cat='అన్నీ';news();show('news');toast('వార్త పోస్ట్ చేశారు. వ్యూస్‌కు కాయిన్స్ వస్తాయి.')}
+function walOf(){return WAL[me.id]||(WAL[me.id]={used:0,hist:[]})}
+function earned(){return N.reduce(function(s,n){return s+(n[9]===me.id?n[5]:0)},0)}
+function bal(){return earned()-walOf().used}
+function coinTxt(){var b=bal();return b+' కాయిన్స్ · ₹'+(b/100).toFixed(2)}
+function wal(){var b=bal(),w=walOf(),own=N.filter(function(n){return n[9]===me.id});err('wErr','');
+ $('wBal').textContent=b+' కాయిన్స్';$('wRs').textContent='= ₹'+Math.floor(b/100)+' రీడీమ్ చేయవచ్చు';
+ $('wInfo').textContent='ప్రతి వ్యూకు 1 కాయిన్. 100 కాయిన్స్ = ₹1. కనీసం ₹10 (1,000 కాయిన్స్) నుండి రీడీమ్ చేయవచ్చు. మీ సొంత వ్యూస్, ఒకే వ్యక్తి మళ్ళీ మళ్ళీ చూసిన వ్యూస్ లెక్కలోకి రావు.';
+ $('wNews').innerHTML=own.length?own.map(function(n){return '<div class="news"><div class="t">'+esc(n[1])+'</div><div class="meta">'+n[5]+' వ్యూస్ · '+n[5]+' కాయిన్స్</div></div>'}).join(''):'<p class="meta">ఇంకా వార్తలు రాయలేదు.</p>';
+ $('wHist').innerHTML=w.hist.length?w.hist.map(function(h){return '<div class="news"><div class="meta">'+esc(h)+'</div></div>'}).join(''):'<p class="meta">ఇంకా రీడీమ్ చేయలేదు.</p>'}
+function redeem(){var rs=Math.floor(bal()/100),upi=$('wUpi').value.trim();
+ if(rs<10){err('wErr','కనీసం ₹10 (1,000 కాయిన్స్) కావాలి');return}
+ if(!/^[\w.\-]{2,}@\w{2,}$/.test(upi)){err('wErr','సరైన UPI ఐడి ఇవ్వండి (ఉదా: name@upi)');return}
+ var w=walOf();w.used+=rs*100;w.hist.unshift('₹'+rs+' · '+upi+' · చెల్లింపు ప్రక్రియలో ఉంది');wal();toast('రీడీమ్ అభ్యర్థన పంపారు')}
+document.addEventListener('click',function(e){var t=e.target;
+ if(t.tagName==='INPUT'&&t.type==='file'&&!PERM.cam){e.preventDefault();toast('కెమెరా, ఫోటోల అనుమతి ఇవ్వలేదు. ఫోన్ సెట్టింగ్స్‌లో ఇవ్వండి.')}},true);
+/* ===== i18n engine: phrase dictionary, then transliteration of leftover Telugu (names) ===== */
+var MAP={},RX=null,TXO=new WeakMap(),AT=['placeholder','aria-label','alt','label'];
+function nz(s){return s.replace(/[\u200c\u200d]/g,'')}
+function addD(a){a.forEach(function(p){MAP[nz(p[0])]=p[1]});RX=null}
+var RR=[[/ఉ\.(\d+)/g,'$1 AM'],[/(?:సా|రా|మ)\.(\d+)/g,'$1 PM'],[/చ\.అడుగుకు ₹([\d,]+)/g,'₹$1 per sq ft'],[/అడుగుకు ₹([\d,]+)/g,'₹$1 per ft'],[/ప్లేట్ ₹([\d,]+) నుండి/g,'₹$1 per plate onwards'],[/ప్లేట్ ప్రకారం/g,'per plate'],[/కి\.మీ ప్రకారం/g,'per km']];
+function build(){var tel=/[\u0C00-\u0C7F]/,keys=Object.keys(MAP).sort(function(a,b){return b.length-a.length});
+ RX=new RegExp(keys.map(function(k){return (tel.test(k.charAt(0))?'(?<![\\u0C00-\\u0C7F])':'')+k.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+(tel.test(k.charAt(k.length-1))?'(?![\\u0C00-\\u0C7F])':'')}).join('|'),'g')}
+var TV={'అ':'a','ఆ':'aa','ఇ':'i','ఈ':'ee','ఉ':'u','ఊ':'oo','ఋ':'ri','ఎ':'e','ఏ':'e','ఐ':'ai','ఒ':'o','ఓ':'o','ఔ':'au'};
+var TC={'క':'k','ఖ':'kh','గ':'g','ఘ':'gh','ఙ':'ng','చ':'ch','ఛ':'chh','జ':'j','ఝ':'jh','ఞ':'ny','ట':'t','ఠ':'th','డ':'d','ఢ':'dh','ణ':'n','త':'t','థ':'th','ద':'d','ధ':'dh','న':'n','ప':'p','ఫ':'ph','బ':'b','భ':'bh','మ':'m','య':'y','ర':'r','ల':'l','వ':'v','శ':'sh','ష':'sh','స':'s','హ':'h','ళ':'l','ఱ':'r'};
+var TM={'ా':'a','ి':'i','ీ':'ee','ు':'u','ూ':'oo','ృ':'ri','ె':'e','ే':'e','ై':'ai','ొ':'o','ో':'o','ౌ':'au'};
+function tl(w){var o='',i,c,n;
+ for(i=0;i<w.length;i++){c=w[i];n=w[i+1];
+  if(TV[c]!==undefined)o+=TV[c];
+  else if(TC[c]!==undefined){if(n==='్'){o+=TC[c];i++}else if(TM[n]!==undefined){o+=TC[c]+TM[n];i++}else o+=TC[c]+'a'}
+  else if(c==='ం'){o+=(n&&'పఫబభమ'.indexOf(n)>-1)?'m':(n&&'కఖగఘచఛజఝటఠడఢతథదధన'.indexOf(n)>-1)?'n':'m'}
+  else if(c==='ః')o+='h';else if(c==='ఁ')o+='n'}
+ return o.replace(/shree/g,'sri').replace(/sayi/g,'sai').replace(/reddi\b/g,'reddy').replace(/gaud/g,'goud').replace(/eshvar/g,'eswar')}
+function tr(s){s=nz(s);RR.forEach(function(r){s=s.replace(r[0],r[1])});if(!RX)build();
+ s=s.replace(RX,function(m){return MAP[m]});
+ return s.replace(/[\u0C00-\u0C7F]+/g,function(w){var t=tl(w);return t.charAt(0).toUpperCase()+t.slice(1)})}
+function skip(n){var e=n.nodeType===1?n:n.parentElement;return !e||!!e.closest('[data-notr],script,style')}
+function doAttr(n,a){var v=n.getAttribute(a);if(v===null)return;var k='_o_'+a;
+ if(LANG==='en'){if(n[k]===undefined){if(!/[\u0C00-\u0C7F]/.test(v))return;n[k]=v}n.setAttribute(a,tr(n[k]))}
+ else if(n[k]!==undefined){n.setAttribute(a,n[k]);n[k]=undefined}}
+function doNode(n){
+ if(n.nodeType===3){if(skip(n))return;var v=n.nodeValue;
+  if(LANG==='en'){if(!TXO.has(n)){if(!/[\u0C00-\u0C7F]/.test(v))return;TXO.set(n,v)}var o=tr(TXO.get(n));if(n.parentElement&&n.parentElement.classList.contains('av'))o=o.charAt(0);n.nodeValue=o}
+  else if(TXO.has(n)){n.nodeValue=TXO.get(n);TXO.delete(n)}
+  return}
+ if(n.nodeType!==1||skip(n))return;
+ AT.forEach(function(a){doAttr(n,a)});
+ for(var c=n.firstChild;c;c=c.nextSibling)doNode(c)}
+function obs(){MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT})}
+var MO=new MutationObserver(function(recs){if(LANG!=='en')return;MO.disconnect();
+ recs.forEach(function(r){
+  if(r.type==='childList')r.addedNodes.forEach(doNode);
+  else if(r.type==='characterData'){TXO.delete(r.target);doNode(r.target)}
+  else{r.target['_o_'+r.attributeName]=undefined;doAttr(r.target,r.attributeName)}});
+ obs()});
+function applyLang(){MO.disconnect();doNode(document.body);obs()}
+function setLang(l){LANG=l;document.documentElement.lang=l;applyLang();$('langBtn').textContent=l==='te'?'English':'తెలుగు'}
+obs();
+addD([
+['మన ఊరి సేవలు, మన ఊరి వార్తలు','Village services and news'],['డెమో కోడ్:','Demo code:'],['డెమో','DEMO'],
+['లొకేషన్ ఎంచుకోండి','Choose location'],['గ్రామం / మండలం పేరు','Village / mandal name'],['లొకేషన్','Location'],['సరే','OK'],
+['మీ ప్రస్తుత లొకేషన్ (GPS)','Your current location (GPS)'],['మీ చుట్టూ','Near you'],['చుట్టూ','nearby'],
+['మీరు ఎవరు?','Who are you?'],['యూజర్','User'],['నాకు సేవలు కావాలి','I need services'],['సర్వీస్ ప్రొవైడర్','Service provider'],
+['పని చేసేవారు, షాపుల వారు','Workers and shop owners'],
+['ఒక్కో ఫోన్ నంబర్ లేదా ఈమెయిల్‌కు ఒకే రకం ఖాతా ఉంటుంది. వార్తలు, ఉద్యోగాలు ఇద్దరికీ కనిపిస్తాయి.','Each phone number or email can have only one account type. News and jobs are visible to both.'],
+['డెమో: ఖాతాలన్నీ తొలగించి మళ్ళీ మొదలుపెట్టండి','Demo: clear all accounts and start over'],
+['← వెనక్కి','← Back'],['ఫోన్ నంబర్','Phone number'],['ఈమెయిల్ ఐడి','Email ID'],['ఈమెయిల్','Email'],['6 అంకెల కోడ్','6-digit code'],
+['కోడ్ పంపండి','Send code'],['OTP పంపండి','Send OTP'],['వెరిఫై చేయండి','Verify'],['లాగిన్:','Login:'],['లాగిన్','Login'],
+['10 అంకెల ఫోన్ నంబర్','10-digit phone number'],['మీ ఈమెయిల్ ఐడి','Your email ID'],
+['సరైన 10 అంకెల ఫోన్ నంబర్ ఇవ్వండి','Enter a valid 10-digit phone number'],['సరైన ఈమెయిల్ ఐడి ఇవ్వండి','Enter a valid email ID'],
+['ఈ నంబర్ ఇప్పటికే ','This number is already registered as a '],['ఈ ఈమెయిల్ ఇప్పటికే ','This email is already registered as a '],
+[' ఖాతాకు ఉంది.',' account.'],['ఒక్కో నంబర్‌కు ఒకే రకం ఖాతా.','One account type per number.'],['ఒక్కో ఈమెయిల్‌కు ఒకే రకం ఖాతా.','One account type per email.'],
+['వేరే నంబర్ ఉపయోగించండి.','Use a different number.'],['వేరే ఈమెయిల్ ఉపయోగించండి.','Use a different email.'],
+['కోడ్ తప్పు. డెమో కోడ్ 123456 ఇవ్వండి.','Wrong code. Enter the demo code 123456.'],
+['మీ వివరాలు','Your details'],['వివరాలు (వయసు, పరిస్థితి, పేపర్లు)','Details (age, condition, papers)'],['వివరాలు (ఐచ్ఛికం)','Details (optional)'],['వివరాలు','Details'],
+['మీ ఫోటో జోడించండి','Add your photo'],['ఫోటో','Photo'],['జోడించండి','Add'],['పేరు, గ్రామం/మండలం రాయండి','Enter name and village/mandal'],['పేరు','Name'],
+['గ్రామం / మండలం','Village / mandal'],['మీ సర్వీస్ / షాప్ రకం','Your service / shop type'],
+['అనుభవం (ఏళ్ళు). షాప్ అయితే ఎన్నేళ్ళుగా నడుస్తోంది','Experience (years). For shops, years in business'],
+['అనుభవం (ఏళ్ళు) రాయండి','Enter experience (years)'],['మీ రేటు (ఉదా: ₹500 / రోజు)','Your rate (e.g. ₹500 / day)'],
+['ప్రత్యేక ఆఫర్ / డెలివరీ వివరం (ఐచ్ఛికం)','Special offer / delivery info (optional)'],['షాప్ పేరు, చిరునామా, టైమింగ్స్, ఏమేం దొరుకుతాయో రాయండి','Enter shop name, address, timings and what you sell'],
+['షాప్ పేరు','Shop name'],['షాప్ చిరునామా','Shop address'],['టైమింగ్స్ (ఉదా: 9 AM – 8 PM)','Timings (e.g. 9 AM – 8 PM)'],['ఏమేం దొరుకుతాయి','What you sell'],
+['పూర్తి చేసి లోపలికి వెళ్ళండి','Finish and continue'],['మీ రేటు రాయండి','Enter your rate']
+]);
+addD([
+['ఇంటి పనులు, మోతలు, తవ్వకం','House work, loading, digging'],['ఇంటి పనులు','Home work'],['ఇంటి సహాయం','Home help'],['రిపేర్లు','Repairs'],['వాహనాలు, ట్రావెల్','Vehicles and travel'],
+['పెద్ద పనులు','Big jobs'],['ఫంక్షన్లు','Functions and events'],['నిర్మాణ సామగ్రి షాపులు','Construction material shops'],['అమ్మకాలు, కొనుగోళ్ళు','Buy and sell'],
+['ఎలక్ట్రీషియన్','Electrician'],['వైరింగ్, మోటార్, ఫ్యాన్','Wiring, motor, fan'],['ప్లంబర్','Plumber'],['పైపులు, బోరు, ట్యాంక్','Pipes, borewell, tank'],
+['పైప్ ఫిట్టర్','Pipe fitter'],['బోరు పైపులు, స్ప్రింక్లర్','Borewell pipes, sprinklers'],['వెల్డింగ్','Welding'],['గేట్లు, గ్రిల్స్, షెడ్లు','Gates, grills, sheds'],
+['కన్స్ట్రక్షన్','Construction'],['మేస్త్రీ, ఇంటి నిర్మాణం','Mason, house building'],['టైల్స్ వర్క్','Tiles work'],['ఫ్లోరింగ్, బాత్రూమ్ టైల్స్','Flooring, bathroom tiles'],
+['పెయింటర్','Painter'],['ఇల్లు, గోడలు, వైట్‌వాష్','House, walls, whitewash'],['కార్పెంటర్','Carpenter'],['తలుపులు, కిటికీలు, ఫర్నిచర్','Doors, windows, furniture'],
+['సెప్టిక్ ట్యాంక్ క్లీనింగ్','Septic tank cleaning'],['ట్యాంక్ శుభ్రం చేయడం','Tank cleaning'],['లేబర్, కూలీలు','Labour'],['పనిమనిషి','Maid'],
+['ఇల్లు ఊడ్చడం, గిన్నెలు, బట్టలు','Sweeping, dishes, laundry'],['ఇంటి వంటమనిషి','Home cook'],['రోజూ ఇంట్లో వంట చేసేవారు','Daily cooking at home'],
+['ఏసీ, ఫ్రిజ్ రిపేర్','AC and fridge repair'],['ఏసీ, ఫ్రిజ్, వాషింగ్ మెషిన్','AC, fridge, washing machine'],['మొబైల్, TV రిపేర్','Mobile and TV repair'],['ఫోన్, టీవీ, ఇన్వర్టర్','Phone, TV, inverter'],
+['వెహికల్ మెకానిక్','Vehicle mechanic'],['బైక్, కార్, ట్రాక్టర్, పంక్చర్','Bike, car, tractor, puncture'],['సోలార్, CCTV','Solar and CCTV'],['సోలార్ పంపు, కెమెరాలు','Solar pump, cameras'],
+['కార్ రెంటల్','Car rental'],['కార్, టెంపో ట్రావెలర్','Car, tempo traveller'],['డ్రైవర్','Driver'],['కార్, ట్రాక్టర్, లారీ డ్రైవర్','Car, tractor, lorry driver'],
+['ఆటో ట్రాలీ','Auto trolley'],['చిన్న సరుకుల రవాణా','Small goods transport'],['గూడ్స్ వెహికల్','Goods vehicle'],['పికప్, మినీ ట్రక్, లారీ','Pickup, mini truck, lorry'],
+['ట్రాక్టర్','Tractor'],['దుక్కి, రవాణా','Ploughing, transport'],['బస్, మినీ బస్','Bus and mini bus'],['పెళ్ళి, యాత్రలు, టూర్లు','Weddings, pilgrimages, tours'],
+['జేసీబీ','JCB'],['తవ్వకాలు, చదును','Digging, levelling'],['బోరు డ్రిల్లింగ్','Borewell drilling'],['కొత్త బోరు, బోరు రిపేర్','New borewell, borewell repair'],
+['షిఫ్టింగ్, లోడింగ్','Shifting and loading'],['ఇల్లు మార్పు, హమాలీలు','House shifting, loaders'],['వ్యవసాయ కూలీలు','Farm labour'],['నాట్లు, కోతలు, కలుపు','Planting, harvesting, weeding'],
+['కుకింగ్ (క్యాటరింగ్)','Cooking (catering)'],['పెళ్ళిళ్ళు, శుభకార్యాలు','Weddings and functions'],['ఫంక్షన్ హాల్','Function hall'],['కళ్యాణ మండపాలు','Marriage halls'],
+['టెంట్, డెకరేషన్','Tent and decoration'],['టెంట్లు, కుర్చీలు, పందిరి','Tents, chairs, pandals'],['సౌండ్ సిస్టమ్, DJ','Sound system and DJ'],['మైకులు, DJ, లైటింగ్','Mics, DJ, lighting'],
+['ఫోటో, వీడియో','Photo and video'],['పెళ్ళి, శుభకార్యాల ఫోటోలు','Wedding and function photography'],['కూరగాయల సప్లై','Vegetable supply'],['ఫంక్షన్లకు హోల్‌సేల్ కూరగాయలు','Wholesale vegetables for functions'],
+['మటన్, చికెన్, చేపల సప్లై','Mutton, chicken and fish supply'],['ఫంక్షన్లకు మాంసం సప్లై','Meat supply for functions'],
+['మట్టి, ఇసుక సరఫరా','Soil and sand supply'],['ఇసుక, ఎర్రమట్టి, కంకర','Sand, red soil, gravel'],['సిమెంట్ షాపులు','Cement shops'],['అన్ని బ్రాండ్ల సిమెంట్','All brands of cement'],
+['ఇటుకల బట్టీలు','Brick kilns'],['ఎర్ర, ఫ్లైయాష్ ఇటుకలు','Red and fly ash bricks'],['స్టీల్, ఇనుము షాపులు','Steel and iron shops'],['TMT కడ్డీలు, మెష్','TMT bars, mesh'],
+['హార్డ్‌వేర్, పైపుల షాపులు','Hardware and pipe shops'],['పైపులు, ఫిట్టింగ్స్, టూల్స్','Pipes, fittings, tools'],['టైల్స్, సానిటరీ షాపులు','Tiles and sanitary shops'],['టైల్స్, బాత్రూమ్ సామాన్లు','Tiles, bathroom fittings'],
+['పెయింట్ షాపులు','Paint shops'],['పెయింట్లు, పుట్టీ','Paints, putty'],['కలప, ప్లైవుడ్ షాపులు','Timber and plywood shops'],['టేకు, ప్లైవుడ్, తలుపులు','Teak, plywood, doors'],
+['సెకండ్ హ్యాండ్ మొబైల్స్','Second-hand mobiles'],['వాడిన ఫోన్లు, కొనుగోలు, అమ్మకం','Used phones, buy and sell'],['సెకండ్ హ్యాండ్ వెహికల్స్','Second-hand vehicles'],['బైక్, కార్, ఆటో, ట్రాక్టర్','Bike, car, auto, tractor'],
+['వెహికల్ యాక్సెసరీస్','Vehicle accessories'],['హెల్మెట్, సీట్ కవర్లు, బ్యాటరీ, టైర్లు','Helmets, seat covers, battery, tyres'],['అప్లయన్సెస్ అమ్మకం','Appliance sales'],['ఫ్రిజ్, TV, వాషింగ్ మెషిన్, ఫ్యాన్, కూలర్','Fridge, TV, washing machine, fan, cooler'],
+['యూజర్ లాగిన్','User login']
+]);
+addD([
+['ఊరిలోనే','In your village'],['కి.మీ లోపల','km radius'],['కి.మీ','km'],['అన్ని చోట్ల నుంచి','From everywhere'],['అన్నీ (దూరంగా ఉన్నవి కూడా)','All (including far away)'],['అన్నీ','All'],
+['. మీ దగ్గర లేవు, అందుకే దూరంగా ఉన్నవి చూపిస్తున్నాం.','. None near you, so showing farther ones.'],['. దగ్గరలో లేవు, దూరంగా ఉన్నవి చూపిస్తున్నాం.','. None nearby, so showing farther ones.'],
+['ఈ దూరంలో ఎవరూ లేరు. పెద్ద దూరం ఎంచుకోండి.','No one within this distance. Choose a larger distance.'],['(నమూనా)','(sample)'],['నమూనా','Sample'],['కొత్త','New'],
+[' ఏళ్ల అనుభవం',' years experience'],[' ఏళ్లుగా',' years in business'],['ఈరోజు అందుబాటులో','Available today'],['ఫోన్:','Phone:'],['కాల్ చేయండి','Call'],
+['ఇప్పుడే బుక్ చేయండి','Book now'],['రివ్యూ రాయండి','Write a review'],['షాప్ ఫోటోలు','Shop photos'],['గత పనుల ఫోటోలు','Past work photos'],['కస్టమర్ రివ్యూలు','Customer reviews'],['ఇంకా రివ్యూలు లేవు.','No reviews yet.'],
+['బుకింగ్ పూర్తయింది','Booking confirmed'],['మీ అనుభవం చెప్పండి','Share your experience'],[' గురించి రివ్యూ ఇవ్వండి',': leave a review'],[' మీకు కాల్ చేస్తారు.',' will call you.'],
+['క్యాష్','Cash'],['UPI (ఐచ్ఛికం)','UPI (optional)'],['రేటింగ్, రివ్యూ ఇవ్వండి','Rate and review'],['రేటింగ్','Rating'],[' స్టార్లు',' stars'],
+['పని ఎలా ఉందో రాయండి (ఐచ్ఛికం)','Tell us how the work was (optional)'],['+ పని ఫోటోలు జోడించండి','+ Add work photos'],['పని ఫోటో','Work photo'],['రివ్యూ పంపండి','Submit review'],['హోమ్‌కు వెళ్ళండి','Go to home'],
+['ధన్యవాదాలు! మీ రివ్యూ వర్కర్ ప్రొఫైల్‌లో కనిపిస్తుంది.','Thank you! Your review will appear on the profile.'],['రివ్యూ ఇప్పటికే పంపారు','Review already submitted'],['ముందు స్టార్లు ఎంచుకోండి','Select stars first'],
+['సేవలు','Services'],['పనులు','Work'],['ఉద్యోగాలు','Jobs'],['వార్తలు','News'],['ప్రొఫైల్','Profile'],['ప్రధాన మెనూ','Main menu'],
+['స్వాగతం, ','Welcome, '],['లొకేషన్: ','Location: '],['డెమో ఖాతాలన్నీ తొలగించబడ్డాయి','Demo accounts cleared'],
+['డెమో: ఇక్కడ ఫోన్ డయలర్ తెరుచుకుంటుంది','Demo: the phone dialer opens here'],['డెమో: ఇక్కడ WhatsApp చాట్ తెరుచుకుంటుంది','Demo: a WhatsApp chat opens here'],['డెమో: ఇక్కడ మాట్లాడి సేవను వెతకవచ్చు','Demo: speak here to search for a service'],
+['మన ఊరి వార్తలు','Local news'],[' 50 కి.మీ లోపల వార్తలు (నమూనా)',' · News within 50 km (sample)'],['వార్త రాయండి, కాయిన్స్ సంపాదించండి','Write news, earn coins'],['వార్త రాయండి','Write news'],
+['వ్యూస్‌కు కాయిన్స్ సంపాదించండి, రీడీమ్ చేసుకోండి','Earn coins for views, redeem them'],['నా కాయిన్స్, రీడీమ్','My coins and redeem'],
+['ఎవరైనా తమ ఊరి వార్తలు రాయవచ్చు. ప్రతి వ్యూకు 1 కాయిన్, 100 కాయిన్స్ = ₹1.','Anyone can write news from their village. 1 coin per view, 100 coins = ₹1.'],
+['విభాగం','Category'],['శీర్షిక','Title'],['వార్త వివరాలు','News details'],['+ ఫోటో జోడించండి (ఐచ్ఛికం)','+ Add a photo (optional)'],
+['తప్పుడు వార్తలు, గొడవ రేపే వార్తలు పెట్టకండి. అసలు యాప్‌లో ప్రతి వార్తను అడ్మిన్ చూసి ఆమోదించాకే కనిపిస్తుంది. డెమోలో వెంటనే కనిపిస్తుంది.','Do not post false or divisive news. In the real app every story is approved by an admin before it appears. In the demo it appears immediately.'],
+['వార్త పోస్ట్ చేయండి','Post news'],['శీర్షిక, వార్త వివరాలు రాయండి','Enter a title and the news details'],['వార్త పోస్ట్ చేశారు. వ్యూస్‌కు కాయిన్స్ వస్తాయి.','News posted. You earn coins for views.'],
+[' వ్యూస్',' views'],['వ్యూస్','views'],['రాసినవారు:','Written by:'],['డెమో: మరో 25 వ్యూస్ పెంచండి','Demo: add 25 more views'],['ఈ వ్యూతో రచయితకు 1 కాయిన్ వచ్చింది.','The author earned 1 coin from this view.'],
+['నా కాయిన్స్','My coins'],['మీ బ్యాలెన్స్','Your balance'],['కాయిన్స్','coins'],['రీడీమ్ చేయవచ్చు','can be redeemed'],
+['ప్రతి వ్యూకు 1 కాయిన్. 100 కాయిన్స్ = ₹1. కనీసం ₹10 (1,000 కాయిన్స్) నుండి రీడీమ్ చేయవచ్చు. మీ సొంత వ్యూస్, ఒకే వ్యక్తి మళ్ళీ మళ్ళీ చూసిన వ్యూస్ లెక్కలోకి రావు.','1 coin per view. 100 coins = ₹1. You can redeem from ₹10 (1,000 coins). Your own views and repeat views by the same person are not counted.'],
+['రీడీమ్ చేయండి','Redeem'],['UPI ఐడి (ఉదా: name@upi)','UPI ID (e.g. name@upi)'],['నా వార్తలు','My news'],['రీడీమ్ చరిత్ర','Redeem history'],['ఇంకా వార్తలు రాయలేదు.','You have not written any news yet.'],['ఇంకా రీడీమ్ చేయలేదు.','Nothing redeemed yet.'],
+['కనీసం ₹10 (1,000 కాయిన్స్) కావాలి','Minimum ₹10 (1,000 coins) needed'],['సరైన UPI ఐడి ఇవ్వండి (ఉదా: name@upi)','Enter a valid UPI ID (e.g. name@upi)'],['చెల్లింపు ప్రక్రియలో ఉంది','Payment pending'],['రీడీమ్ అభ్యర్థన పంపారు','Redeem request sent'],
+['ఊరిలో ఉద్యోగాలు','Local jobs'],['+ ఉద్యోగం పోస్ట్ చేయండి','+ Post a job'],['ఏ పని / ఉద్యోగం','What work / job'],['జీతం / కూలీ (ఉదా: ₹8,000 / నెల)','Pay / wage (e.g. ₹8,000 / month)'],
+['పని వివరం, 10 అంకెల ఫోన్ నంబర్ రాయండి','Enter the job and a 10-digit phone number'],['మాట్లాడి నిర్ణయం','To be discussed'],['ఉద్యోగం పోస్ట్ చేశారు','Job posted'],['సంప్రదించండి','Contact'],
+['నమస్కారం, ','Hello, '],['ఈరోజు అందుబాటులో ఉన్నాను','I am available today'],['కొత్త పని అభ్యర్థనలు (నమూనా)','New work requests (sample)'],['కస్టమర్ ','Customer '],[' పని · ',' work · '],
+['రేపు ఉదయం 10 గంటలకు','Tomorrow at 10 AM'],['ఈరోజు సాయంత్రం 5 గంటలకు','Today at 5 PM'],['ఎల్లుండి','Day after tomorrow'],['ఒప్పుకోండి','Accept'],['తిరస్కరించండి','Decline'],['ఒప్పుకున్నారు','Accepted'],['తిరస్కరించారు','Declined'],
+['మీ షాప్ లిస్టింగ్ కస్టమర్లకు కనిపిస్తోంది. వారు కాల్ లేదా WhatsApp చేస్తారు. సేవలో మీ షాప్ పేరు వెతికి చూడండి.','Your shop listing is visible to customers. They will call or WhatsApp you. Search your shop name under the service to see it.'],
+['నా ప్రొఫైల్','My profile'],['నా పని ఫోటోలు','My work photos'],['+ ఫోటోలు జోడించండి','+ Add photos'],
+['మీరు జోడించిన ఫోటోలను కస్టమర్లు మీ లిస్టింగ్‌లో చూస్తారు. డెమోలో అవి ఈ పేజీ మూసే వరకే ఉంటాయి. మీ లిస్టింగ్ మీ సర్వీస్ జాబితాలో కనిపిస్తుంది.','Customers see the photos you add in your listing. In the demo they last only until this page is closed. Your listing appears in your service list.'],
+['లాగ్ అవుట్','Log out'],['ఇంకా ఫోటోలు లేవు. జోడించండి.','No photos yet. Add some.'],['ఫోటో జోడించబడింది','Photo added'],['నా బుకింగ్‌లు','My bookings'],['బుకింగ్ పంపబడింది','Booking sent'],['ఇంకా బుకింగ్‌లు లేవు.','No bookings yet.'],
+['ఈ ఫోటోలను వర్కర్ తన సొంత ప్రొఫైల్ నుంచి అప్‌లోడ్ చేస్తారు.','The provider uploads these photos from their own profile.']
+]);
+addD([
+['ఏ సేవ కావాలి? ఇక్కడ వెతకండి','What service do you need? Search here'],['వాయిస్ ద్వారా వెతకండి','Search by voice'],['ఈ సేవ ఇంకా లేదు. త్వరలో జోడిస్తాం.','This service is not available yet. Coming soon.'],
+['సేవలు మొదట 20 కి.మీ లోపల చూపిస్తాం. లేకపోతే దూరంగా ఉన్నవి కూడా చూడవచ్చు. ఇక్కడ కనిపించే పేర్లు, నంబర్లు, రేటింగ్‌లు కేవలం నమూనా.','Services are shown within 20 km first. If none, you can view farther ones. Names, numbers and ratings shown here are samples only.'],
+['నమస్కారం','Hello'],['మీకు ఏ సేవ కావాలి?','What service do you need?'],['పాత వస్తువు అమ్మాలా?','Selling something used?'],
+['మొబైల్, వాహనం, అప్లయన్స్, యాక్సెసరీస్ ఉచితంగా పోస్ట్ చేయండి.','Post your mobile, vehicle, appliance or accessories for free.'],
+['అమ్మకానికి పోస్ట్ చేయండి','Post for sale'],['+ అమ్మకానికి పోస్ట్ చేయండి','+ Post for sale'],['ఎవరైనా తమ పాత వస్తువులను ఉచితంగా పోస్ట్ చేయవచ్చు.','Anyone can post their used items for free.'],
+['వస్తువు రకం','Item type'],['వస్తువు పేరు, మోడల్','Item name and model'],['ధర (₹)','Price (₹)'],['సంప్రదించాల్సిన ఫోన్ నంబర్','Contact phone number'],
+['ఫోటోలు (కనీసం 1, గరిష్టంగా 5)','Photos (at least 1, up to 5)'],['పోస్ట్ చేయండి','Post'],['వస్తువు పేరు, ధర, 10 అంకెల ఫోన్ నంబర్ రాయండి','Enter item name, price and a 10-digit phone number'],
+['కనీసం ఒక ఫోటో జోడించండి','Add at least one photo'],['అమ్మకం పోస్ట్ చేశారు','Your item is posted'],['వాడినది','Used'],['అమ్మకందారు:','Seller:'],
+['కొనే ముందు వస్తువును స్వయంగా చూసి, పేపర్లు చెక్ చేయండి. అడ్వాన్స్ డబ్బులు పంపకండి.','Inspect the item in person and check the papers before buying. Do not send advance money.'],
+['ఫోటోలు','Photos'],['ఇప్పుడే పోస్ట్ చేశారు','Just posted'],
+['యాప్ అనుమతులు','App permissions'],['Rural సరిగ్గా పని చేయడానికి ఈ అనుమతులు కావాలి. వీటిని ఎప్పుడైనా ఫోన్ సెట్టింగ్స్‌లో మార్చుకోవచ్చు.','Rural needs these permissions to work properly. You can change them anytime in your phone settings.'],
+['మీ దగ్గరి సేవలు, షాపులు, ఉద్యోగాలు చూపించడానికి','To show nearby services, shops and jobs'],['కెమెరా, ఫోటోలు','Camera and photos'],['ప్రొఫైల్, పని, అమ్మకం, వార్త ఫోటోలు జోడించడానికి','To add profile, work, sale and news photos'],
+['నోటిఫికేషన్లు','Notifications'],['బుకింగ్‌లు, ఉద్యోగాలు, ఊరి వార్తల అలర్ట్‌ల కోసం','For booking, job and local news alerts'],['మైక్రోఫోన్','Microphone'],['వాయిస్ ద్వారా సేవలు వెతకడానికి','For voice search of services'],
+['కొనసాగించండి','Continue'],['ఇప్పుడు కాదు','Not now'],['డెమోలో ఇవి నిజంగా అడగబడవు. అసలు Android యాప్‌లో ఫోన్ పాప్‌అప్‌గా వస్తాయి.','These are not actually requested in the demo. In the real Android app they appear as phone pop-ups.'],
+['కెమెరా, ఫోటోల అనుమతి ఇవ్వలేదు. ఫోన్ సెట్టింగ్స్‌లో ఇవ్వండి.','Camera and photos permission not granted. Allow it in phone settings.'],['మైక్రోఫోన్ అనుమతి ఇవ్వలేదు. ఫోన్ సెట్టింగ్స్‌లో ఇవ్వండి.','Microphone permission not granted. Allow it in phone settings.'],
+['ఈరోజు','Today'],['నిన్న','Yesterday'],['ఇప్పుడే','Just now'],['2 రోజుల క్రితం','2 days ago'],['3 రోజుల క్రితం','3 days ago'],['4 రోజుల క్రితం','4 days ago'],
+['నోటీసులు','Notices'],['మార్కెట్ ధరలు','Market prices'],['కార్యక్రమాలు','Events'],['ఇతరాలు','Others'],
+['రేపు ఉదయం 9 నుండి 1 వరకు కరెంట్ కట్','Power cut tomorrow from 9 AM to 1 PM'],['మరమ్మత్తు పనుల కోసం విద్యుత్ సరఫరా ఆగుతుంది. ముందే నీళ్ళు పట్టుకోండి.','Power supply will stop for repair work. Store water in advance.'],
+['ఈ వారం మార్కెట్ ధరలు','This week market prices'],['వరి, పత్తి, మిర్చి ధరలు మండల మార్కెట్‌లో ప్రతి సోమవారం అప్‌డేట్ అవుతాయి.','Paddy, cotton and chilli prices are updated at the mandal market every Monday.'],
+['ఫంక్షన్ హాల్‌కు వంటవాళ్ళు కావాలి','Cooks needed for function hall'],['పెళ్ళిళ్ళ సీజన్ కోసం 5 మంది అవసరం. రోజు కూలీ + భోజనం.','5 people needed for wedding season. Daily wage plus meals.'],
+['ఆదివారం ఉచిత వైద్య శిబిరం','Free medical camp on Sunday'],['ఉదయం 10 నుండి మధ్యాహ్నం 2 వరకు గ్రామ పంచాయతీ భవనంలో.','From 10 AM to 2 PM at the gram panchayat building.'],
+['తాగునీటి సరఫరా సమయం మార్పు','Change in drinking water supply timing'],['ఇకపై ఉదయం 6 నుండి 8 వరకు మాత్రమే నీళ్ళు వస్తాయి.','From now, water will come only from 6 AM to 8 AM.'],
+['పక్క మండలంలో రోడ్డు మరమ్మత్తు','Road repair in the neighbouring mandal'],['ఈ వారం ఆ రోడ్డులో ట్రాఫిక్ మళ్ళిస్తారు. వేరే దారిలో వెళ్ళండి.','Traffic will be diverted on that road this week. Take another route.'],
+['షాపులో సేల్స్ బాయ్ కావాలి','Sales boy needed in shop'],['ఉదయం 8 నుండి రాత్రి 8 వరకు','8 AM to 8 PM'],['ట్రాక్టర్ డ్రైవర్ కావాలి','Tractor driver needed'],['రైతు','Farmer'],['దుక్కి సీజన్ పని','Ploughing season work'],
+['ఇంటి పనికి మనిషి కావాలి','Household help needed'],['ఒక కుటుంబం','A family'],['హార్డ్‌వేర్ షాప్ హెల్పర్','Hardware shop helper'],['సరుకు లోడింగ్, కౌంటర్ సహాయం','Loading goods, counter help'],
+['ఫంక్షన్ హాల్ వంటవాళ్ళు','Cooks for function hall'],['సెక్యూరిటీ గార్డ్','Security guard'],['పట్టణంలో కంపెనీ','A company in town'],['ఉండటానికి గది ఉంది','Accommodation provided'],
+['విజిట్','visit'],['రోజు','day'],['గంట','hour'],['నెల','month'],['ట్రిప్','trip'],['వ్యక్తి','person'],['కెమెరా','camera'],['నుండి','onwards'],
+['కోట్ ప్రకారం','as per quote'],['చర్చించి ధర','negotiable price'],['చెక్ చేశాక ధర','price after checking'],['కిలో ధర ప్రకారం','per kg'],['లోడ్ ప్రకారం','per load'],['గంట ప్రకారం','per hour'],['హోల్‌సేల్ ధర','Wholesale price'],
+['డెలివరీ ఉంది','Delivery available'],['డెలివరీ ఉచితం','Free delivery'],['ట్రాక్టర్ డెలివరీ','Tractor delivery'],['షాప్ దగ్గర మాత్రమే','At shop only'],['షాప్ దగ్గర','At shop'],['అన్నీ ఒకే చోట','Everything in one place'],
+['కలర్ మిక్సింగ్ ఉంది','Colour mixing available'],['కొలతల ప్రకారం కోత','Cut to size'],['EMI సౌకర్యం','EMI available'],['పాత వస్తువుల ఎక్స్‌చేంజ్','Old item exchange'],['ఫిట్టింగ్ ఉచితం','Free fitting'],['బైక్, కార్ పార్ట్స్','Bike and car parts'],
+['కి.మీ ప్రకారం','per km']
+]);
+addD([
+['ట్రావెల్స్','Travels'],['టాక్సీ','Taxi'],['కార్స్','Cars'],['లారీ ట్రాన్స్‌పోర్ట్','Lorry Transport'],['పికప్','Pickup'],['మినీ ట్రక్','Mini Truck'],['ఎర్త్ మూవర్స్','Earth Movers'],['బోర్‌వెల్స్','Borewells'],['బోర్ రిగ్','Bore Rig'],['బోర్ సర్వీస్','Bore Service'],
+['లోడింగ్ టీమ్','Loading Team'],['హమాలీ గ్రూప్','Hamali Group'],['ఇంటి షిఫ్టింగ్','House Shifting'],['కూలీ గ్రూప్','Labour Group'],['లేబర్ టీమ్','Labour Team'],['టీమ్','Team'],['గ్రూప్','Group'],['వంట టీమ్','Cooking Team'],['క్యాటరింగ్','Catering'],['వంటల వాళ్ళు','Cooks'],
+['కళ్యాణ మండపం','Kalyana Mandapam'],['కమ్యూనిటీ హాల్','Community Hall'],['టెంట్ హౌస్','Tent House'],['డెకరేషన్స్','Decorations'],['టెంట్ సర్వీస్','Tent Service'],['సౌండ్స్','Sounds'],['మైక్ సెట్','Mic Set'],['స్టూడియో','Studio'],['ఫోటోగ్రఫీ','Photography'],['వీడియోస్','Videos'],
+['ఇసుక డిపో','Sand Depot'],['మట్టి సప్లై','Soil Supply'],['శాండ్ అండ్ మెటల్','Sand and Metal'],['సిమెంట్','Cement'],['ట్రేడర్స్','Traders'],['బిల్డింగ్ మెటీరియల్స్','Building Materials'],['ఫ్లైయాష్ బ్రిక్స్','Fly Ash Bricks'],['బ్రిక్స్','Bricks'],['బట్టీ','Kiln'],
+['స్టీల్స్','Steels'],['ఐరన్ మార్ట్','Iron Mart'],['స్టీల్ సెంటర్','Steel Centre'],['ఎలక్ట్రికల్ అండ్ హార్డ్‌వేర్','Electrical and Hardware'],['హార్డ్‌వేర్','Hardware'],['టైల్స్ గ్యాలరీ','Tiles Gallery'],['సానిటరీ మార్ట్','Sanitary Mart'],['టైల్స్','Tiles'],
+['పెయింట్స్','Paints'],['కలర్ వరల్డ్','Colour World'],['టింబర్ డిపో','Timber Depot'],['ప్లైవుడ్','Plywood'],['సా మిల్','Saw Mill'],['వెజిటబుల్ సప్లై','Vegetable Supply'],['వెజిటబుల్ మార్కెట్','Vegetable Market'],['ఫ్రెష్ వెజ్','Fresh Veg'],
+['మటన్ షాప్','Mutton Shop'],['చికెన్ సెంటర్','Chicken Centre'],['చేపల మార్కెట్','Fish Market'],['మొబైల్స్','Mobiles'],['మొబైల్ జోన్','Mobile Zone'],['సెల్ పాయింట్','Cell Point'],['మొబైల్ కేర్','Mobile Care'],['యూజ్డ్ బైక్స్','Used Bikes'],['యూజ్డ్ కార్స్','Used Cars'],
+['ట్రాక్టర్ సేల్స్','Tractor Sales'],['ఆటో యాక్సెసరీస్','Auto Accessories'],['టైర్స్ అండ్ బ్యాటరీస్','Tyres and Batteries'],['ఆటో పార్ట్స్','Auto Parts'],['ఎలక్ట్రానిక్స్','Electronics'],['హోమ్ అప్లయన్సెస్','Home Appliances'],['ఎలక్ట్రికల్స్','Electricals'],
+['కూలింగ్ సర్వీస్','Cooling Service'],['రిపేర్స్','Repairs'],['TV రిపేర్','TV Repair'],['గ్యారేజ్','Garage'],['పంక్చర్ షాప్','Puncture Shop'],['సోలార్','Solar'],['ఎనర్జీ','Energy'],['క్లీనింగ్ సర్వీస్','Cleaning Service'],['సెప్టిక్ సర్వీస్','Septic Service'],['వ్యాక్యూమ్ వెహికల్','Vacuum Vehicle'],
+['వర్క్స్','Works'],['ఫ్యాబ్రికేషన్','Fabrication'],['కన్స్ట్రక్షన్స్','Constructions'],['పెయింటింగ్స్','Paintings'],['వుడ్‌వర్క్స్','Woodworks'],['మేస్త్రీ','Mason'],['మెకానిక్','Mechanic'],['కిరాణా','Kirana'],['సర్వీస్','Service'],['సెంటర్','Centre'],['షాప్','Shop'],
+['ఇసుక, ఎర్రమట్టి, కంకర','Sand, red soil, gravel'],['ఎర్రమట్టి, ఫిల్లింగ్ మట్టి','Red soil, filling soil'],['ఇసుక, 20mm, 40mm కంకర','Sand, 20mm and 40mm gravel'],['సిమెంట్, ఫ్లైయాష్','Cement, fly ash'],['సిమెంట్, ఇసుక, ఇటుకలు','Cement, sand, bricks'],
+['ఎర్ర ఇటుకలు, పెంకులు','Red bricks, roof tiles'],['ఎర్ర ఇటుకలు','Red bricks'],['ఫ్లైయాష్ ఇటుకలు, సిమెంట్ బ్లాకులు','Fly ash bricks, cement blocks'],['TMT కడ్డీలు, ఆంగిల్స్, షీట్లు','TMT bars, angles, sheets'],['కడ్డీలు, బైండింగ్ వైర్, మెష్','Bars, binding wire, mesh'],['ఇనుప గేట్లు, పైపులు','Iron gates, pipes'],
+['పైపులు, ట్యాప్‌లు, టూల్స్, తాళాలు','Pipes, taps, tools, locks'],['వైర్లు, స్విచ్‌లు, పైపులు','Wires, switches, pipes'],['పైపులు, ఫిట్టింగ్స్','Pipes, fittings'],['టైల్స్, గ్రానైట్, సానిటరీ','Tiles, granite, sanitary'],['బాత్రూమ్ ఫిట్టింగ్స్, ట్యాంకులు','Bathroom fittings, tanks'],['ఫ్లోర్, వాల్ టైల్స్','Floor and wall tiles'],
+['అన్ని బ్రాండ్ల పెయింట్లు','All brands of paint'],['పెయింట్, పుట్టీ, బ్రష్లు','Paint, putty, brushes'],['పెయింట్లు, వాటర్‌ప్రూఫింగ్','Paints, waterproofing'],['టేకు, ప్లైవుడ్, తలుపు చట్రాలు','Teak, plywood, door frames'],['ప్లైవుడ్, లామినేట్స్','Plywood, laminates'],['కలప కోత, చట్రాలు','Timber cutting, frames'],
+['ఫంక్షన్లకు హోల్‌సేల్ కూరగాయలు, ఆకుకూరలు, డెలివరీ ఉంది','Wholesale vegetables and greens for functions, delivery available'],['అన్ని కూరగాయలు, ముందు ఆర్డర్ చేయాలి','All vegetables, order in advance'],['కూరగాయలు, ఉల్లి, బంగాళదుంప','Vegetables, onion, potato'],
+['మటన్, పెద్ద ఆర్డర్లకు ముందే చెప్పండి','Mutton, tell us in advance for big orders'],['చికెన్, ఫంక్షన్ ఆర్డర్లు','Chicken, function orders'],['తాజా చేపలు, రొయ్యలు, డెలివరీ ఉంది','Fresh fish, prawns, delivery available'],
+['సెకండ్ హ్యాండ్ ఫోన్లు, వారంటీ ఉంది, పాత ఫోన్ కొనుగోలు కూడా','Second-hand phones with warranty, we also buy old phones'],['వాడిన ఫోన్లు, ఎక్స్‌చేంజ్ ఆఫర్','Used phones, exchange offer'],['సెకండ్ హ్యాండ్ ఫోన్లు, యాక్సెసరీస్','Second-hand phones, accessories'],
+['సెకండ్ హ్యాండ్ బైక్‌లు, పేపర్లు చెక్ చేసి ఇస్తాం','Second-hand bikes, papers checked'],['వాడిన కార్లు, ఫైనాన్స్ సౌకర్యం','Used cars, finance available'],['సెకండ్ హ్యాండ్ ట్రాక్టర్లు, ఆటోలు','Second-hand tractors, autos'],
+['హెల్మెట్లు, సీట్ కవర్లు, హారన్లు, లైట్లు','Helmets, seat covers, horns, lights'],['టైర్లు, బ్యాటరీలు, ఆయిల్','Tyres, batteries, oil'],['స్పేర్ పార్ట్స్, యాక్సెసరీస్','Spare parts, accessories'],
+['ఫ్రిజ్, TV, వాషింగ్ మెషిన్, సర్వీస్ ఉంది','Fridge, TV, washing machine, service available'],['ఫ్యాన్లు, కూలర్లు, మిక్సీలు','Fans, coolers, mixers'],['ఫ్రిజ్, TV, ఏసీ, కొత్త, వాడినవి','Fridge, TV, AC, new and used'],
+['45 సీట్ల బస్, 25 సీట్ల మినీ బస్','45-seater bus, 25-seater mini bus'],['పెళ్ళి బస్సులు, యాత్రలు','Wedding buses, pilgrimages'],['టెంపో ట్రావెలర్, మినీ బస్','Tempo traveller, mini bus']
+]);
+grid();show('lang');
+</script>

@@ -1,0 +1,310 @@
+<title>Rural admin</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Demo of the web admin panel for the Rural village services app, in Telugu and English. Sign in as an admin role, then verify service providers and shops, approve or reject second-hand sale ads and local news, pay coin redemptions, handle complaints and manage admin accounts. Desktop dashboard that also works on a phone.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;800&family=Space+Grotesk:wght@700&display=swap">
+<style>
+/* Layout: top bar, left section menu with pending counts (tabs on phone), work queue of cards in the main column */
+:root{--bg:#F2F6F1;--card:#FFFFFF;--fg:#16241B;--muted:#5B6B60;--line:#D9E3D8;--brand:#1F7A4D;--brand-ink:#FFFFFF;--sun:#F2B01E;--sun-ink:#3A2A00;--font-logo:'Space Grotesk','Noto Sans Telugu',sans-serif;
+ --warn:#8A5A00;--warn-bg:#FFF1D0;--bad:#B3261E;--bad-bg:#FCE7E5;--ok:#1A6B3F;--ok-bg:#E1F3E8;
+ --font:'Inter','Noto Sans Telugu',system-ui,sans-serif;--shadow:0 1px 2px rgba(20,40,28,.06),0 6px 16px rgba(20,40,28,.05);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A13;--card:#18271E;--fg:#E8F1E9;--muted:#9BB0A1;--line:#2A3C30;--brand:#3DB574;--brand-ink:#06210F;
+ --warn:#F2C25B;--warn-bg:#3A2D0E;--bad:#FF8A80;--bad-bg:#3C1B18;--ok:#6FD79B;--ok-bg:#12331F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1A13;--card:#18271E;--fg:#E8F1E9;--muted:#9BB0A1;--line:#2A3C30;--brand:#3DB574;--brand-ink:#06210F;
+ --warn:#F2C25B;--warn-bg:#3A2D0E;--bad:#FF8A80;--bad-bg:#3C1B18;--ok:#6FD79B;--ok-bg:#12331F;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #F2B01E;outline-offset:2px}
+.shell{max-width:1120px;margin:0 auto;min-width:0}
+.bar{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:18px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;font-size:22px;flex:none}
+.bar b{font-size:18px;display:block;line-height:1.2}
+.bar small{color:var(--muted)}
+.grow{flex:1;min-width:0}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--ok-bg);color:var(--ok);white-space:nowrap}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}.chip.bad{background:var(--bad-bg);color:var(--bad)}.chip.plain{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px;min-height:40px;font-weight:600}
+.btn.pri{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.login{max-width:420px;margin:40px auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px}
+.field{display:block;font-weight:600;font-size:13.5px;margin:12px 0 4px}
+.inp{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;font-weight:600;text-align:left;padding:6px 12px;line-height:1.3}
+.seg button small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.seg button.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--card))}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:start}
+nav.menu{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px}
+nav.menu button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:transparent;border-radius:10px;padding:10px 12px;min-height:44px;font-weight:600;text-align:left;color:var(--muted)}
+nav.menu button.on{background:color-mix(in srgb,var(--brand) 12%,var(--card));color:var(--brand)}
+nav.menu .n{font-size:12px;background:var(--warn-bg);color:var(--warn);border-radius:999px;padding:1px 8px;font-weight:700}
+main{min-width:0}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:13.5px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0 18px}
+.flow div{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.flow b{display:block}
+.item{margin-bottom:14px}
+.head{display:flex;gap:12px;align-items:flex-start}
+.ph{width:54px;height:54px;border-radius:12px;background:color-mix(in srgb,var(--brand) 14%,var(--card));display:grid;place-items:center;font-weight:700;color:var(--brand);flex:none;font-size:20px}
+.head .t{font-weight:700;font-size:16px}
+.meta{color:var(--muted);font-size:13.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.thumbs{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.thumbs i{width:64px;height:64px;border-radius:10px;border:1px solid var(--line);background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--brand) 8%,var(--card)) 0 8px,var(--card) 8px 16px);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--muted)}
+.chk{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.chk label{display:flex;gap:10px;align-items:center;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:var(--brand)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;min-height:40px}
+.empty{text-align:center;color:var(--muted);padding:28px 12px}
+.log{margin:0;padding:0;list-style:none}
+.log li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:10px}
+.log time{color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+/* same look as the app */
+.logo{position:relative;width:44px;height:44px;border-radius:12px;font-family:var(--font-logo);font-size:28px;line-height:1}
+.logo i{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--sun)}
+.bar b{font-family:var(--font-logo);font-size:22px;letter-spacing:-.01em}
+.sample{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.langbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:36px;font-weight:700;font-size:13px}
+.hero{background:var(--brand);color:var(--brand-ink);border-radius:20px;padding:18px 18px 20px;margin:0 0 16px}
+.hero small{display:block;opacity:.85;font-size:13px}
+.hero b{display:block;font-size:22px;line-height:1.25;margin-top:2px}
+.btn{border-radius:12px;font-weight:700}
+.card,.stat{border-radius:16px}
+.stat b{color:var(--brand)}
+@media (max-width:760px){
+ .bar{flex-wrap:wrap;gap:8px}.bar .grow{min-width:0;flex:1 1 120px}.bar small{display:none}.sample{display:none}
+ .layout{grid-template-columns:minmax(0,1fr)}
+ nav.menu{flex-direction:row;overflow-x:auto;position:static;padding-bottom:6px}
+ nav.menu button{flex:none}
+}
+</style>
+
+<div class="shell">
+ <div class="bar">
+  <div class="logo" aria-hidden="true">R<i></i></div>
+  <div class="grow"><b>Rural Admin</b><small>అడ్మిన్ పోర్టల్ · యాప్‌లో ఇది కనిపించదు</small></div>
+  <span class="sample">డెమో</span>
+  <button class="langbtn" id="langBtn" data-notr aria-label="Language">English</button>
+  <span class="chip" id="roleChip" hidden></span>
+  <button class="btn" id="outBtn" hidden>లాగ్ అవుట్</button>
+ </div>
+
+ <section class="login" id="login">
+  <div class="card">
+   <h1>అడ్మిన్ లాగిన్</h1>
+   <p class="sub">ఈ పేజీ వెబ్‌సైట్‌లో మాత్రమే ఉంటుంది (ఉదా: admin.మీడొమైన్.in). అడ్మిన్ ఖాతాలను మీరే సృష్టిస్తారు, ఎవరూ సైన్ అప్ కాలేరు.</p>
+   <label class="field" for="em">ఈమెయిల్</label><input class="inp" id="em" value="admin@rural.example" autocomplete="off">
+   <label class="field" for="pw">పాస్‌వర్డ్</label><input class="inp" id="pw" type="password" value="demo-password" autocomplete="off">
+   <label class="field" for="otp">2-స్టెప్ కోడ్ (authenticator యాప్ నుంచి)</label><input class="inp" id="otp" value="123456" inputmode="numeric" autocomplete="off">
+   <div class="field">డెమో కోసం పాత్ర ఎంచుకోండి</div>
+   <div class="seg" id="roleSeg"></div>
+   <button class="btn pri" id="inBtn" style="width:100%;margin-top:16px">లాగిన్</button>
+  </div>
+ </section>
+
+ <div class="layout" id="app" hidden>
+  <nav class="menu" id="menu" aria-label="అడ్మిన్ మెనూ"></nav>
+  <main id="main"></main>
+ </div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var RN={super:['సూపర్ అడ్మిన్','అన్ని విభాగాలు'],verifier:['వెరిఫైయర్','ప్రొవైడర్లు, అమ్మకాలు'],mod:['మోడరేటర్','అమ్మకాలు, వార్తలు, ఫిర్యాదులు'],fin:['ఫైనాన్స్','కాయిన్ రీడీమ్‌లు']};
+var ROLES={super:['over','prov','sales','news','money','rep','admins'],verifier:['over','prov','sales'],mod:['over','sales','news','rep'],fin:['over','money']};
+var SEC={over:'ఓవర్‌వ్యూ',prov:'ప్రొవైడర్లు, షాపులు',sales:'అమ్మకాల ప్రకటనలు',news:'వార్తలు',money:'కాయిన్ రీడీమ్‌లు',rep:'ఫిర్యాదులు',admins:'అడ్మిన్లు'};
+var SUB={prov:'కొత్తగా సైన్ అప్ అయినవారు. ఫోన్, ఐడి సరిచూసిన తర్వాతే యాప్‌లో కనిపిస్తారు.',sales:'ఆమోదించిన ప్రకటనలే యాప్‌లో కనిపిస్తాయి. అనుమానం ఉన్నవాటికి గుర్తులు ఉన్నాయి.',news:'ఆమోదించిన వార్తలే ప్రచురితం అవుతాయి. ప్రచురితమైన వార్తల వ్యూస్‌కు కాయిన్స్ వస్తాయి.',money:'₹ చెల్లించే ముందు నకిలీ వ్యూస్ ఉన్నాయేమో చూడండి.',rep:'యూజర్లు పంపిన ఫిర్యాదులు.'};
+var RS={prov:['ఐడి సరిగా లేదు','ఫోటో స్పష్టంగా లేదు','ఫోన్ కలవలేదు','నకిలీ అనుమానం'],sales:['నకిలీ అనుమానం','ధర తప్పు','ఫోటోలు సరిగా లేవు','నిషేధిత వస్తువు'],news:['తప్పుడు సమాచారం','గొడవ రేపే అంశం','వ్యక్తుల పేర్లు','సంబంధం లేనిది'],money:['నకిలీ వ్యూస్','UPI ఐడి తప్పు','నిబంధనల ఉల్లంఘన']};
+var ACT={prov:{ok:'ఆమోదించారు',badge:'ఆమోదించి వెరిఫైడ్ బ్యాడ్జ్ ఇచ్చారు',no:'తిరస్కరించారు'},sales:{ok:'ప్రకటన ఆమోదించారు',no:'తిరస్కరించారు',block:'తిరస్కరించి విక్రేతను బ్లాక్ చేశారు'},news:{ok:'ప్రచురించారు',no:'తిరస్కరించారు'},money:{pay:'UPIకి చెల్లించినట్లు గుర్తించారు',no:'తిరస్కరించారు'},rep:{warn:'హెచ్చరిక పంపారు',susp:'ఖాతా సస్పెండ్ చేశారు',dis:'కొట్టివేశారు'}};
+var role='super',sec='over',LOG=[],DONE=0;
+var D={
+ prov:[
+  {id:1,n:'రమేష్ కుమార్',kind:'person',svc:'ఎలక్ట్రీషియన్',vil:'రామాపురం',ph:'98480 12345',photos:3,docs:['ఆధార్ ఫోటో','పని ఫోటోలు'],flags:[],chk:{}},
+  {id:2,n:'శ్రీ వెంకటేశ్వర టింబర్ డిపో',kind:'shop',svc:'కలప, ప్లైవుడ్ షాపు',vil:'కొత్తపల్లి',ph:'98480 22334',photos:4,docs:['షాప్ ఫోటోలు','ట్రేడ్ లైసెన్స్'],flags:[],chk:{}},
+  {id:3,n:'అనిల్ గౌడ్',kind:'person',svc:'జేసీబీ',vil:'గొల్లపాలెం',ph:'98480 33445',photos:2,docs:['ఆధార్ ఫోటో','వాహనం RC'],flags:['ఈ నంబర్‌తో ముందు ఒక ఖాతా రద్దయింది'],chk:{}},
+  {id:4,n:'సాయి మొబైల్స్',kind:'shop',svc:'సెకండ్ హ్యాండ్ మొబైల్స్',vil:'రామాపురం',ph:'98480 44556',photos:3,docs:['షాప్ ఫోటోలు'],flags:['ట్రేడ్ లైసెన్స్ ఇవ్వలేదు'],chk:{}},
+  {id:5,n:'పద్మ',kind:'person',svc:'పనిమనిషి',vil:'కొత్తపల్లి',ph:'98480 55667',photos:1,docs:['ఆధార్ ఫోటో'],flags:[],chk:{}}],
+ sales:[
+  {id:1,t:'Samsung M31 మొబైల్',price:'₹8,500',seller:'రమేష్',vil:'రామాపురం',cat:'సెకండ్ హ్యాండ్ మొబైల్స్',photos:3,flags:[]},
+  {id:2,t:'iPhone 13',price:'₹4,000',seller:'కిరణ్',vil:'గొల్లపాలెం',cat:'సెకండ్ హ్యాండ్ మొబైల్స్',photos:1,flags:['ధర మార్కెట్ కంటే చాలా తక్కువ','ఈ ఫోన్ నంబర్ 6 ప్రకటనల్లో ఉంది']},
+  {id:3,t:'Hero Splendor 2018 బైక్',price:'₹35,000',seller:'మల్లయ్య',vil:'కొత్తపల్లి',cat:'సెకండ్ హ్యాండ్ వెహికల్స్',photos:4,flags:['RC పేపర్ల ఫోటో లేదు']},
+  {id:4,t:'LG ఫ్రిజ్ 190 లీటర్లు',price:'₹6,000',seller:'సరోజ',vil:'రామాపురం',cat:'అప్లయన్సెస్',photos:2,flags:[]}],
+ news:[
+  {id:1,cat:'కార్యక్రమాలు',t:'ఆదివారం ఉచిత కంటి శిబిరం',tx:'ఉదయం 9 నుండి మధ్యాహ్నం 1 వరకు పంచాయతీ భవనంలో.',n:'రాము · రామాపురం',flags:[]},
+  {id:2,cat:'నోటీసులు',t:'గ్రామంలో వరుస దొంగతనాలు',tx:'ఫలానా వీధిలోని ఒక కుటుంబమే కారణమని చెబుతున్నారు.',n:'కిషోర్ · కొత్తపల్లి',flags:['ఒక కుటుంబాన్ని నిందించారు','పరిశీలన అవసరం']},
+  {id:3,cat:'మార్కెట్ ధరలు',t:'వరి ధర క్వింటాలుకు ₹2,300',tx:'ఈ వారం మండల మార్కెట్‌లో ధర ఇలా ఉంది.',n:'లక్ష్మి · గొల్లపాలెం',flags:[]}],
+ money:[
+  {id:1,n:'రాము',upi:'ramu@upi',coins:1500,views:1500,uniq:1210,flags:[]},
+  {id:2,n:'కిషోర్',upi:'kishore@upi',coins:4200,views:4200,uniq:900,flags:['ఒకే ఫోన్ నుంచి 38% వ్యూస్','ఒకే వార్తకు వేల వ్యూస్ ఒక గంటలో']},
+  {id:3,n:'లక్ష్మి',upi:'lakshmi@upi',coins:1000,views:1000,uniq:960,flags:[]}],
+ rep:[
+  {id:1,who:'వర్కర్ వెంకటేష్ (ప్లంబర్)',by:'కస్టమర్ రాజు',tx:'అడ్వాన్స్ తీసుకుని పనికి రాలేదు.'},
+  {id:2,who:'ప్రకటన: Bajaj Pulsar',by:'కస్టమర్ నరేష్',tx:'ఫోన్ చేస్తే బండి అమ్ముడైపోయిందన్నారు, ప్రకటన ఇంకా ఉంది.'}]
+};
+var ADMINS=[{e:'owner@rural.example',r:'సూపర్ అడ్మిన్',s:'2-స్టెప్ ఆన్'},{e:'verify1@rural.example',r:'వెరిఫైయర్',s:'2-స్టెప్ ఆన్'},{e:'mod1@rural.example',r:'మోడరేటర్',s:'2-స్టెప్ ఆన్'},{e:'finance@rural.example',r:'ఫైనాన్స్',s:'2-స్టెప్ ఆన్'}];
+function dig(){return D.prov.length}
+function reasonSel(s,id){return '<select id="r_'+s+id+'" aria-label="కారణం">'+RS[s].map(function(r){return '<option>'+r+'</option>'}).join('')+'</select>'}
+function thumbs(n){var h='';for(var i=1;i<=n;i++)h+='<i>ఫోటో '+i+'</i>';return '<div class="thumbs">'+h+'</div>'}
+function tags(a){return a&&a.length?'<div class="tags">'+a.map(function(t){return '<span class="chip warn">'+esc(t)+'</span>'}).join('')+'</div>':''}
+function chkRow(s,id,k,label,v){return '<label><input type="checkbox" data-s="'+s+'" data-i="'+id+'" data-k="'+k+'"'+(v?' checked':'')+'> '+label+'</label>'}
+function btn(cls,a,s,i,label,dis){return '<button class="btn '+cls+'" data-a="'+a+'" data-s="'+s+'" data-i="'+i+'"'+(dis?' disabled':'')+'>'+label+'</button>'}
+function head(init,t,m,chip){return '<div class="head"><div class="ph">'+esc(init)+'</div><div class="grow"><div class="t">'+esc(t)+'</div><div class="meta">'+m+'</div></div>'+(chip||'')+'</div>'}
+function cProv(x){var ok=x.chk.call&&x.chk.id,shop=x.kind==='shop';
+ return '<article class="card item">'+head(x.n.charAt(0),x.n,esc(x.svc)+' · '+esc(x.vil)+' · '+esc(x.ph),'<span class="chip plain">'+(shop?'షాప్':'వ్యక్తి')+'</span>')+tags(x.flags)+thumbs(x.photos)
+ +'<div class="meta">సమర్పించిన పత్రాలు: '+x.docs.map(esc).join(', ')+'</div><div class="chk">'
+ +chkRow('prov',x.id,'call','ఫోన్ చేసి మాట్లాడాను, వివరాలు నిజమే',x.chk.call)+chkRow('prov',x.id,'id','ఐడి ప్రూఫ్ సరిపోయింది',x.chk.id)
+ +(shop?chkRow('prov',x.id,'visit','షాప్‌కు నేరుగా వెళ్ళి చూశాను',x.chk.visit):'')+'</div><div class="acts">'
+ +btn('pri','ok','prov',x.id,'ఆమోదించండి',!ok)+(shop?btn('pri','badge','prov',x.id,'ఆమోదించి వెరిఫైడ్ షాప్ బ్యాడ్జ్ ఇవ్వండి',!(ok&&x.chk.visit)):'')
+ +reasonSel('prov',x.id)+btn('bad','no','prov',x.id,'తిరస్కరించండి')+'</div></article>'}
+function cSales(x){
+ return '<article class="card item">'+head('₹',x.t,esc(x.cat)+' · '+esc(x.vil)+' · విక్రేత: '+esc(x.seller),'<b>'+esc(x.price)+'</b>')+tags(x.flags)+thumbs(x.photos)
+ +'<div class="acts">'+btn('pri','ok','sales',x.id,'ప్రకటన ఆమోదించండి')+reasonSel('sales',x.id)+btn('bad','no','sales',x.id,'తిరస్కరించండి')+(x.flags.length>1?btn('bad','block','sales',x.id,'తిరస్కరించి విక్రేతను బ్లాక్ చేయండి'):'')+'</div></article>'}
+function cNews(x){
+ return '<article class="card item">'+head('వా',x.t,esc(x.cat)+' · '+esc(x.n),'')+tags(x.flags)+'<p style="margin:8px 0 0">'+esc(x.tx)+'</p>'
+ +'<div class="acts">'+btn('pri','ok','news',x.id,'ప్రచురించండి')+reasonSel('news',x.id)+btn('bad','no','news',x.id,'తిరస్కరించండి')+'</div></article>'}
+function cMoney(x){var rs=Math.floor(x.coins/100),bad=x.flags.length;
+ return '<article class="card item">'+head('₹',x.n+' · ₹'+rs,'UPI: '+esc(x.upi)+' · '+x.coins.toLocaleString('en-IN')+' కాయిన్స్','<span class="chip '+(x.hold?'warn':'plain')+'">'+(x.hold?'హోల్డ్‌లో ఉంది':'చెల్లింపు పెండింగ్')+'</span>')
+ +'<div class="meta" style="margin-top:8px">మొత్తం వ్యూస్: '+x.views.toLocaleString('en-IN')+' · వేరువేరు వ్యక్తుల వ్యూస్: '+x.uniq.toLocaleString('en-IN')+'</div>'+tags(x.flags)
+ +'<div class="acts">'+btn('pri','pay','money',x.id,'చెల్లించారని గుర్తించండి')+(x.hold?'':btn('','hold','money',x.id,'హోల్డ్‌లో పెట్టండి'))+reasonSel('money',x.id)+btn('bad','no','money',x.id,'తిరస్కరించండి')+'</div></article>'}
+function cRep(x){
+ return '<article class="card item">'+head('!',x.who,'ఫిర్యాదు: '+esc(x.by),'')+'<p style="margin:8px 0 0">'+esc(x.tx)+'</p>'
+ +'<div class="acts">'+btn('','warn','rep',x.id,'హెచ్చరిక పంపండి')+btn('bad','susp','rep',x.id,'ఖాతా సస్పెండ్ చేయండి')+btn('','dis','rep',x.id,'కొట్టివేయండి')+'</div></article>'}
+var CARD={prov:cProv,sales:cSales,news:cNews,money:cMoney,rep:cRep};
+function overview(){var q=ROLES[role].filter(function(s){return D[s]}),
+ st=q.map(function(s){return '<button class="stat" data-go="'+s+'"><b>'+D[s].length+'</b><span>'+SEC[s]+' · పెండింగ్</span></button>'}).join('')+'<div class="stat"><b>'+DONE+'</b><span>ఈ సెషన్‌లో పరిష్కరించినవి</span></div>';
+ return '<h1>ఓవర్‌వ్యూ</h1><p class="sub">మీ పాత్ర: <b>'+RN[role][0]+'</b>. ఈ పాత్రకు కనిపించేవి: '+RN[role][1]+'.</p><div class="stats">'+st+'</div>'
+ +'<h2 style="font-size:16px">కొత్త వర్కర్ లేదా షాప్ యాప్‌లో కనిపించే వరకు</h2><div class="flow"><div><b>1. సైన్ అప్</b>ఫోన్ OTPతో నమోదు, ఫోటో, వివరాలు. స్టేటస్: సమీక్షలో</div><div><b>2. వెరిఫికేషన్</b>అడ్మిన్ ఫోన్ చేసి, ఐడి చూసి, షాప్ అయితే వెళ్ళి చూస్తారు</div><div><b>3. ఆమోదం</b>యాప్ లిస్ట్‌లో కనిపిస్తారు. షాప్‌కు వెరిఫైడ్ బ్యాడ్జ్</div><div><b>4. పర్యవేక్షణ</b>ఫిర్యాదులు, రేటింగ్‌లు చూసి అవసరమైతే సస్పెండ్</div></div>'
+ +'<h2 style="font-size:16px">ఇటీవలి చర్యలు (ఆడిట్ లాగ్)</h2><div class="card">'+(LOG.length?'<ul class="log">'+LOG.slice(0,8).map(function(l){return '<li><time>'+l.t+'</time><span>'+l.x+'</span></li>'}).join('')+'</ul>':'<div class="empty">ఇంకా చర్యలు లేవు. ఏ అడ్మిన్ ఏం చేశారో ఇక్కడ నమోదు అవుతుంది.</div>')+'</div>'}
+function adminsView(){return '<h1>అడ్మిన్లు</h1><p class="sub">కొత్త అడ్మిన్‌ను సూపర్ అడ్మిన్ మాత్రమే చేర్చగలరు. ప్రతి ఒక్కరికి 2-స్టెప్ లాగిన్ తప్పనిసరి.</p>'
+ +'<div class="card scroll"><table><thead><tr><th>ఈమెయిల్</th><th>పాత్ర</th><th>భద్రత</th></tr></thead><tbody>'+ADMINS.map(function(a){return '<tr><td>'+esc(a.e)+'</td><td>'+esc(a.r)+'</td><td>'+esc(a.s)+'</td></tr>'}).join('')+'</tbody></table></div>'
+ +'<div class="card" style="margin-top:14px"><b>కొత్త అడ్మిన్‌ను ఆహ్వానించండి</b><label class="field" for="ie">ఈమెయిల్</label><input class="inp" id="ie" placeholder="name@example.com" autocomplete="off"><label class="field" for="ir">పాత్ర</label><select class="inp" id="ir">'+Object.keys(RN).map(function(k){return '<option value="'+k+'">'+RN[k][0]+'</option>'}).join('')+'</select><div class="acts"><button class="btn pri" data-a="invite">ఆహ్వానం పంపండి</button></div></div>'}
+function render(){
+ $('menu').innerHTML=ROLES[role].map(function(s){var n=D[s]?D[s].length:0;return '<button data-go="'+s+'" class="'+(s===sec?'on':'')+'">'+SEC[s]+(n?'<span class="n">'+n+'</span>':'')+'</button>'}).join('');
+ var h;
+ if(sec==='over')h='<div class="hero"><small>నమస్కారం</small><b>ఈరోజు పెండింగ్‌లో ఉన్నవి చూడండి</b></div>'+overview();else if(sec==='admins')h=adminsView();
+ else h='<h1>'+SEC[sec]+'</h1><p class="sub">'+SUB[sec]+'</p>'+(D[sec].length?D[sec].map(CARD[sec]).join(''):'<div class="card empty">అన్నీ పూర్తయ్యాయి. పెండింగ్‌లో ఏమీ లేదు.</div>');
+ $('main').innerHTML=h}
+function go(s){if(ROLES[role].indexOf(s)<0)return;sec=s;render();window.scrollTo(0,0)}
+function stamp(){var t=new Date();return ('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)}
+function resolve(s,id,key,why){var a=D[s],k=a.findIndex(function(x){return x.id===id});if(k<0)return;var x=a[k];a.splice(k,1);DONE++;
+ LOG.unshift({t:stamp(),x:'<b>'+RN[role][0]+'</b>: '+esc(x.n||x.t||x.who)+' · '+ACT[s][key]+(why?' ('+esc(why)+')':'')});render()}
+$('menu').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.go)go(b.dataset.go)});
+$('main').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){go(b.dataset.go);return}
+ var a=b.dataset.a,s=b.dataset.s,i=+b.dataset.i;if(!a)return;
+ if(a==='invite'){var em=$('ie').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))return;ADMINS.push({e:em,r:RN[$('ir').value][0],s:'ఆహ్వానం పంపారు, 2-స్టెప్ సెటప్ కావాలి'});LOG.unshift({t:stamp(),x:'<b>'+RN[role][0]+'</b>: కొత్త అడ్మిన్ ఆహ్వానం · '+esc(em)});render();return}
+ if(a==='hold'){D[s].find(function(x){return x.id===i}).hold=true;render();return}
+ var sel=document.getElementById('r_'+s+i);resolve(s,i,a,(a==='no'&&sel)?sel.value:'')});
+$('main').addEventListener('change',function(e){var c=e.target;if(c.dataset&&c.dataset.k){D[c.dataset.s].find(function(x){return x.id===+c.dataset.i}).chk[c.dataset.k]=c.checked;render()}});
+/* ===== English / Telugu: phrase dictionary, then transliteration of leftover Telugu (names) ===== */
+var LANG='te',MAP={},RX=null,TXO=new WeakMap(),AT=['placeholder','aria-label','alt','label'];
+function nz(s){return s.replace(/[\u200c\u200d]/g,'')}
+function addD(a){a.forEach(function(p){MAP[nz(p[0])]=p[1]});RX=null}
+function build(){var tel=/[\u0C00-\u0C7F]/,keys=Object.keys(MAP).sort(function(a,b){return b.length-a.length});
+ RX=new RegExp(keys.map(function(k){return (tel.test(k.charAt(0))?'(?<![\\u0C00-\\u0C7F])':'')+k.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+(tel.test(k.charAt(k.length-1))?'(?![\\u0C00-\\u0C7F])':'')}).join('|'),'g')}
+var TV={'అ':'a','ఆ':'aa','ఇ':'i','ఈ':'ee','ఉ':'u','ఊ':'oo','ఋ':'ri','ఎ':'e','ఏ':'e','ఐ':'ai','ఒ':'o','ఓ':'o','ఔ':'au'};
+var TC={'క':'k','ఖ':'kh','గ':'g','ఘ':'gh','ఙ':'ng','చ':'ch','ఛ':'chh','జ':'j','ఝ':'jh','ఞ':'ny','ట':'t','ఠ':'th','డ':'d','ఢ':'dh','ణ':'n','త':'t','థ':'th','ద':'d','ధ':'dh','న':'n','ప':'p','ఫ':'ph','బ':'b','భ':'bh','మ':'m','య':'y','ర':'r','ల':'l','వ':'v','శ':'sh','ష':'sh','స':'s','హ':'h','ళ':'l','ఱ':'r'};
+var TM={'ా':'a','ి':'i','ీ':'ee','ు':'u','ూ':'oo','ృ':'ri','ె':'e','ే':'e','ై':'ai','ొ':'o','ో':'o','ౌ':'au'};
+function tl(w){var o='',i,c,n;
+ for(i=0;i<w.length;i++){c=w[i];n=w[i+1];
+  if(TV[c]!==undefined)o+=TV[c];
+  else if(TC[c]!==undefined){if(n==='్'){o+=TC[c];i++}else if(TM[n]!==undefined){o+=TC[c]+TM[n];i++}else o+=TC[c]+'a'}
+  else if(c==='ం'){o+=(n&&'పఫబభమ'.indexOf(n)>-1)?'m':(n&&'కఖగఘచఛజఝటఠడఢతథదధన'.indexOf(n)>-1)?'n':'m'}
+  else if(c==='ః')o+='h';else if(c==='ఁ')o+='n'}
+ return o.replace(/shree/g,'sri').replace(/sayi/g,'sai').replace(/reddi\b/g,'reddy').replace(/gaud/g,'goud').replace(/eshvar/g,'eswar')}
+function tr(s){s=nz(s);if(!RX)build();s=s.replace(RX,function(m){return MAP[m]});
+ return s.replace(/[\u0C00-\u0C7F]+/g,function(w){var t=tl(w);return t.charAt(0).toUpperCase()+t.slice(1)})}
+function skip(n){var e=n.nodeType===1?n:n.parentElement;return !e||!!e.closest('[data-notr],script,style')}
+function doAttr(n,a){var v=n.getAttribute(a);if(v===null)return;var k='_o_'+a;
+ if(LANG==='en'){if(n[k]===undefined){if(!/[\u0C00-\u0C7F]/.test(v))return;n[k]=v}n.setAttribute(a,tr(n[k]))}
+ else if(n[k]!==undefined){n.setAttribute(a,n[k]);n[k]=undefined}}
+function doNode(n){
+ if(n.nodeType===3){if(skip(n))return;var v=n.nodeValue;
+  if(LANG==='en'){if(!TXO.has(n)){if(!/[\u0C00-\u0C7F]/.test(v))return;TXO.set(n,v)}var o=tr(TXO.get(n));if(n.parentElement&&n.parentElement.classList.contains('ph'))o=o.charAt(0);n.nodeValue=o}
+  else if(TXO.has(n)){n.nodeValue=TXO.get(n);TXO.delete(n)}
+  return}
+ if(n.nodeType!==1||skip(n))return;
+ AT.forEach(function(a){doAttr(n,a)});
+ for(var c=n.firstChild;c;c=c.nextSibling)doNode(c)}
+function obs(){MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT})}
+var MO=new MutationObserver(function(recs){if(LANG!=='en')return;MO.disconnect();
+ recs.forEach(function(r){
+  if(r.type==='childList')r.addedNodes.forEach(doNode);
+  else if(r.type==='characterData'){TXO.delete(r.target);doNode(r.target)}
+  else{r.target['_o_'+r.attributeName]=undefined;doAttr(r.target,r.attributeName)}});
+ obs()});
+function setLang(l){LANG=l;document.documentElement.lang=l;MO.disconnect();doNode(document.body);obs();$('langBtn').textContent=l==='te'?'English':'తెలుగు'}
+obs();
+$('langBtn').addEventListener('click',function(){setLang(LANG==='te'?'en':'te')});
+addD([
+['అడ్మిన్ పోర్టల్ · యాప్‌లో ఇది కనిపించదు','Admin portal · not visible in the app'],
+['డెమో','DEMO'],['లాగ్ అవుట్','Log out'],['అడ్మిన్ లాగిన్','Admin login'],
+['ఈ పేజీ వెబ్‌సైట్‌లో మాత్రమే ఉంటుంది (ఉదా: admin.మీడొమైన్.in). అడ్మిన్ ఖాతాలను మీరే సృష్టిస్తారు, ఎవరూ సైన్ అప్ కాలేరు.','This page lives only on the website (e.g. admin.yourdomain.in). You create the admin accounts yourself; nobody can sign up.'],
+['ఈమెయిల్','Email'],['పాస్‌వర్డ్','Password'],['స్టెప్ కోడ్ (authenticator యాప్ నుంచి)','2-step code (from authenticator app)'],
+['డెమో కోసం పాత్ర ఎంచుకోండి','Pick a role for the demo'],['లాగిన్','Log in'],['అడ్మిన్ మెనూ','Admin menu'],
+['సూపర్ అడ్మిన్','Super admin'],['అన్ని విభాగాలు','All sections'],['వెరిఫైయర్','Verifier'],['ప్రొవైడర్లు, అమ్మకాలు','Providers, sales'],
+['మోడరేటర్','Moderator'],['అమ్మకాలు, వార్తలు, ఫిర్యాదులు','Sales, news, complaints'],['ఫైనాన్స్','Finance'],['కాయిన్ రీడీమ్‌లు','Coin redemptions'],
+['ఓవర్‌వ్యూ','Overview'],['ప్రొవైడర్లు, షాపులు','Providers and shops'],['అమ్మకాల ప్రకటనలు','Sale ads'],['వార్తలు','News'],['ఫిర్యాదులు','Complaints'],['అడ్మిన్లు','Admins'],
+['కొత్తగా సైన్ అప్ అయినవారు. ఫోన్, ఐడి సరిచూసిన తర్వాతే యాప్‌లో కనిపిస్తారు.','New sign-ups. They appear in the app only after phone and ID are checked.'],
+['ఆమోదించిన ప్రకటనలే యాప్‌లో కనిపిస్తాయి. అనుమానం ఉన్నవాటికి గుర్తులు ఉన్నాయి.','Only approved ads appear in the app. Suspicious ones are flagged.'],
+['ఆమోదించిన వార్తలే ప్రచురితం అవుతాయి. ప్రచురితమైన వార్తల వ్యూస్‌కు కాయిన్స్ వస్తాయి.','Only approved news is published. Views on published news earn coins.'],
+['₹ చెల్లించే ముందు నకిలీ వ్యూస్ ఉన్నాయేమో చూడండి.','Check for fake views before paying ₹.'],
+['యూజర్లు పంపిన ఫిర్యాదులు.','Complaints sent by users.'],
+['ఐడి సరిగా లేదు','ID is not valid'],['ఫోటో స్పష్టంగా లేదు','Photo is not clear'],['ఫోన్ కలవలేదు','Phone did not connect'],['నకిలీ అనుమానం','Suspected fake'],
+['ధర తప్పు','Wrong price'],['ఫోటోలు సరిగా లేవు','Photos are not good'],['నిషేధిత వస్తువు','Prohibited item'],
+['తప్పుడు సమాచారం','False information'],['గొడవ రేపే అంశం','Inflammatory content'],['వ్యక్తుల పేర్లు','Names of individuals'],['సంబంధం లేనిది','Not relevant'],
+['నకిలీ వ్యూస్','Fake views'],['UPI ఐడి తప్పు','Wrong UPI ID'],['నిబంధనల ఉల్లంఘన','Rule violation'],
+['ఆమోదించి వెరిఫైడ్ బ్యాడ్జ్ ఇచ్చారు','Approved and gave Verified badge'],['ప్రకటన ఆమోదించారు','Ad approved'],['తిరస్కరించి విక్రేతను బ్లాక్ చేశారు','Rejected and blocked the seller'],
+['ఆమోదించారు','Approved'],['తిరస్కరించారు','Rejected'],['ప్రచురించారు','Published'],['కి చెల్లించినట్లు గుర్తించారు','marked as paid'],
+['హెచ్చరిక పంపారు','Warning sent'],['ఖాతా సస్పెండ్ చేశారు','Account suspended'],['కొట్టివేశారు','Dismissed'],
+['ఎలక్ట్రీషియన్','Electrician'],['కలప, ప్లైవుడ్ షాపు','Timber and plywood shop'],['జేసీబీ','JCB'],['సెకండ్ హ్యాండ్ మొబైల్స్','Second-hand mobiles'],['పనిమనిషి','Maid'],
+['ఆధార్ ఫోటో','Aadhaar photo'],['పని ఫోటోలు','Work photos'],['షాప్ ఫోటోలు','Shop photos'],['ట్రేడ్ లైసెన్స్ ఇవ్వలేదు','Trade licence not given'],['ట్రేడ్ లైసెన్స్','Trade licence'],['వాహనం RC','Vehicle RC'],
+['ఈ నంబర్‌తో ముందు ఒక ఖాతా రద్దయింది','An account with this number was cancelled earlier'],
+['శ్రీ వెంకటేశ్వర టింబర్ డిపో','Sri Venkateswara Timber Depot'],['సాయి మొబైల్స్','Sai Mobiles'],['రమేష్ కుమార్','Ramesh Kumar'],['అనిల్ గౌడ్','Anil Goud'],
+['సెకండ్ హ్యాండ్ వెహికల్స్','Second-hand vehicles'],['అప్లయన్సెస్','Appliances'],['మొబైల్','Mobile'],['బైక్','Bike'],['ఫ్రిజ్ 190 లీటర్లు','Fridge 190 litres'],
+['ధర మార్కెట్ కంటే చాలా తక్కువ','Price far below market'],['ఈ ఫోన్ నంబర్ 6 ప్రకటనల్లో ఉంది','This phone number is on 6 ads'],['పేపర్ల ఫోటో లేదు','No photo of papers'],
+['కార్యక్రమాలు','Events'],['ఆదివారం ఉచిత కంటి శిబిరం','Free eye camp on Sunday'],['ఉదయం 9 నుండి మధ్యాహ్నం 1 వరకు పంచాయతీ భవనంలో.','9 AM to 1 PM at the panchayat building.'],
+['నోటీసులు','Notices'],['గ్రామంలో వరుస దొంగతనాలు','Series of thefts in the village'],['ఫలానా వీధిలోని ఒక కుటుంబమే కారణమని చెబుతున్నారు.','Claims that one family on a certain street is responsible.'],
+['ఒక కుటుంబాన్ని నిందించారు','Blames a family'],['పరిశీలన అవసరం','Needs review'],
+['మార్కెట్ ధరలు','Market prices'],['వరి ధర క్వింటాలుకు ₹2,300','Paddy price ₹2,300 per quintal'],['ఈ వారం మండల మార్కెట్‌లో ధర ఇలా ఉంది.','This week\'s price at the mandal market.'],
+['ఒకే ఫోన్ నుంచి 38% వ్యూస్','38% of views from one phone'],['ఒకే వార్తకు వేల వ్యూస్ ఒక గంటలో','Thousands of views on one story within an hour'],
+['వర్కర్ వెంకటేష్ (ప్లంబర్)','Worker Venkatesh (plumber)'],['కస్టమర్ రాజు','Customer Raju'],['అడ్వాన్స్ తీసుకుని పనికి రాలేదు.','Took an advance and did not turn up.'],
+['ప్రకటన: Bajaj Pulsar','Ad: Bajaj Pulsar'],['కస్టమర్ నరేష్','Customer Naresh'],['ఫోన్ చేస్తే బండి అమ్ముడైపోయిందన్నారు, ప్రకటన ఇంకా ఉంది.','On calling, they said the bike was sold, but the ad is still up.'],
+['2-స్టెప్ ఆన్','2-step on'],['కారణం','Reason'],['ఫోటో','Photo'],['షాప్','Shop'],['వ్యక్తి','Person'],['సమర్పించిన పత్రాలు:','Documents submitted:'],
+['ఫోన్ చేసి మాట్లాడాను, వివరాలు నిజమే','I called and spoke; details are genuine'],['ఐడి ప్రూఫ్ సరిపోయింది','ID proof matches'],['షాప్‌కు నేరుగా వెళ్ళి చూశాను','I visited the shop in person'],
+['ఆమోదించి వెరిఫైడ్ షాప్ బ్యాడ్జ్ ఇవ్వండి','Approve and give Verified Shop badge'],['ఆమోదించండి','Approve'],['తిరస్కరించి విక్రేతను బ్లాక్ చేయండి','Reject and block seller'],['ప్రకటన ఆమోదించండి','Approve ad'],
+['తిరస్కరించండి','Reject'],['విక్రేత:','Seller:'],['ప్రచురించండి','Publish'],['కాయిన్స్','coins'],['హోల్డ్‌లో ఉంది','On hold'],['చెల్లింపు పెండింగ్','Payment pending'],
+['మొత్తం వ్యూస్:','Total views:'],['వేరువేరు వ్యక్తుల వ్యూస్:','Views from unique people:'],['చెల్లించారని గుర్తించండి','Mark as paid'],['హోల్డ్‌లో పెట్టండి','Put on hold'],
+['ఫిర్యాదు:','Complaint by:'],['హెచ్చరిక పంపండి','Send warning'],['ఖాతా సస్పెండ్ చేయండి','Suspend account'],['కొట్టివేయండి','Dismiss'],
+['పెండింగ్','pending'],['ఈ సెషన్‌లో పరిష్కరించినవి','Resolved this session'],['మీ పాత్ర:','Your role:'],['ఈ పాత్రకు కనిపించేవి:','Visible to this role:'],
+['కొత్త వర్కర్ లేదా షాప్ యాప్‌లో కనిపించే వరకు','Until a new worker or shop appears in the app'],['సైన్ అప్','Sign up'],['ఫోన్ OTPతో నమోదు, ఫోటో, వివరాలు. స్టేటస్: సమీక్షలో','Registers with phone OTP, photo, details. Status: under review'],
+['వెరిఫికేషన్','Verification'],['అడ్మిన్ ఫోన్ చేసి, ఐడి చూసి, షాప్ అయితే వెళ్ళి చూస్తారు','Admin calls, checks ID, and visits if it is a shop'],['ఆమోదం','Approval'],['యాప్ లిస్ట్‌లో కనిపిస్తారు. షాప్‌కు వెరిఫైడ్ బ్యాడ్జ్','Appears in the app list. Verified badge for shops'],
+['పర్యవేక్షణ','Monitoring'],['ఫిర్యాదులు, రేటింగ్‌లు చూసి అవసరమైతే సస్పెండ్','Check complaints and ratings; suspend if needed'],
+['ఇటీవలి చర్యలు (ఆడిట్ లాగ్)','Recent actions (audit log)'],['ఇంకా చర్యలు లేవు. ఏ అడ్మిన్ ఏం చేశారో ఇక్కడ నమోదు అవుతుంది.','No actions yet. What each admin does is recorded here.'],
+['కొత్త అడ్మిన్‌ను సూపర్ అడ్మిన్ మాత్రమే చేర్చగలరు. ప్రతి ఒక్కరికి 2-స్టెప్ లాగిన్ తప్పనిసరి.','Only a super admin can add a new admin. 2-step login is mandatory for everyone.'],
+['పాత్ర','Role'],['భద్రత','Security'],['కొత్త అడ్మిన్‌ను ఆహ్వానించండి','Invite a new admin'],['ఆహ్వానం పంపండి','Send invite'],
+['నమస్కారం','Welcome'],['ఈరోజు పెండింగ్‌లో ఉన్నవి చూడండి','See what is pending today'],['అన్నీ పూర్తయ్యాయి. పెండింగ్‌లో ఏమీ లేదు.','All done. Nothing pending.'],
+['ఆహ్వానం పంపారు, 2-స్టెప్ సెటప్ కావాలి','Invite sent; 2-step setup needed'],['కొత్త అడ్మిన్ ఆహ్వానం','New admin invite'],
+['రామాపురం','Ramapuram'],['కొత్తపల్లి','Kothapalli'],['గొల్లపాలెం','Gollapalem']
+]);
+
+var pick='super';
+$('roleSeg').innerHTML=Object.keys(RN).map(function(k){return '<button data-r="'+k+'" class="'+(k===pick?'on':'')+'">'+RN[k][0]+'<small>'+RN[k][1]+'</small></button>'}).join('');
+$('roleSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;pick=b.dataset.r;[].forEach.call($('roleSeg').children,function(x){x.classList.toggle('on',x.dataset.r===pick)})});
+$('inBtn').addEventListener('click',function(){role=pick;sec='over';$('login').hidden=true;$('app').hidden=false;$('outBtn').hidden=false;$('roleChip').hidden=false;$('roleChip').textContent=RN[role][0];render()});
+$('outBtn').addEventListener('click',function(){$('login').hidden=false;$('app').hidden=true;$('outBtn').hidden=true;$('roleChip').hidden=true});
+</script>
