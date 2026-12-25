@@ -1,6 +1,11 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1F7A4D">
+<link rel="icon" href="icon-192.png">
 <title>Rural admin</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Demo of the web admin panel for the Rural village services app, in Telugu and English. Sign in as an admin role, then verify service providers and shops, approve or reject second-hand sale ads and local news, pay coin redemptions, handle complaints and manage admin accounts. Desktop dashboard that also works on a phone.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;800&family=Space+Grotesk:wght@700&display=swap">
 <style>
 /* Layout: top bar, left section menu with pending counts (tabs on phone), work queue of cards in the main column */
@@ -92,7 +97,9 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);verti
  nav.menu button{flex:none}
 }
 </style>
-
+<style>html{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
 <div class="shell">
  <div class="bar">
   <div class="logo" aria-hidden="true">R<i></i></div>
@@ -308,3 +315,5 @@ $('roleSeg').addEventListener('click',function(e){var b=e.target.closest('button
 $('inBtn').addEventListener('click',function(){role=pick;sec='over';$('login').hidden=true;$('app').hidden=false;$('outBtn').hidden=false;$('roleChip').hidden=false;$('roleChip').textContent=RN[role][0];render()});
 $('outBtn').addEventListener('click',function(){$('login').hidden=false;$('app').hidden=true;$('outBtn').hidden=true;$('roleChip').hidden=true});
 </script>
+</body>
+</html>
